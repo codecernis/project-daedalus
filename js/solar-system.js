@@ -8,12 +8,13 @@ const STARS = 70;
 const TRAIL_LENGTH = 20;
 const CLICK_ROOM = 20;
 
-export function startSolarSystem(jobs, onPick) {
+export function startSolarSystem(jobs, first, onPick) {
   const canvas = document.getElementById('solarCanvas');
   const ctx = canvas.getContext('2d');
   let width, height, view;
   let time = 0;
-  let active = 0;
+  let active = first;
+  let theme;
 
   function resize() {
     const density = window.devicePixelRatio || 1;
@@ -25,7 +26,21 @@ export function startSolarSystem(jobs, onPick) {
     view = viewFor(width, height);
   }
 
+  // The canvas can't see CSS, so the theme's colours are read out for it.
+  function readTheme() {
+    const style = getComputedStyle(document.body);
+    const value = (name) => style.getPropertyValue(name).trim();
+    theme = {
+      sunName: value('--sun-name'),
+      ship: value('--ship'),
+      star: value('--star-rgb'),
+      planetEdge: value('--planet-edge'),
+      names: jobs.map((job) => job.nameColor()),
+    };
+  }
+
   resize();
+  readTheme();
 
   const stars = Array.from({ length: STARS }, () => ({
     x: Math.random(),
@@ -36,7 +51,7 @@ export function startSolarSystem(jobs, onPick) {
   }));
 
   const positionOf = (job) => planetPosition(job, time, view);
-  const ship = { ...positionOf(jobs[0]), angle: 0, trail: [], sinceTrail: 0 };
+  const ship = { ...positionOf(jobs[active]), angle: 0, trail: [], sinceTrail: 0 };
 
   function circle(x, y, radius, fill) {
     ctx.beginPath();
@@ -72,7 +87,7 @@ export function startSolarSystem(jobs, onPick) {
   function drawStars() {
     for (const star of stars) {
       const twinkle = Math.sin(time * star.twinkleSpeed + star.twinkleOffset) * 0.25 + 0.3;
-      circle(star.x * width, star.y * height, star.size, `rgba(205, 214, 244, ${twinkle})`);
+      circle(star.x * width, star.y * height, star.size, `rgba(${theme.star}, ${twinkle})`);
     }
   }
 
@@ -88,7 +103,7 @@ export function startSolarSystem(jobs, onPick) {
     surface.addColorStop(1, '#e8834a');
     circle(x, y, r, surface);
     circle(x - r * 0.2, y - r * 0.2, r * 0.3, 'rgba(255, 255, 255, 0.12)');
-    label('Data', x, y + r + 18, 12, 'rgba(249, 226, 175, 0.8)');
+    label('Data', x, y + r + 18, 12, theme.sunName);
   }
 
   function drawRing(job, isActive) {
@@ -121,6 +136,9 @@ export function startSolarSystem(jobs, onPick) {
     surface.addColorStop(0.6, `rgba(${color}, 0.75)`);
     surface.addColorStop(1, `rgba(${color}, 0.3)`);
     circle(x, y, size, surface);
+    ctx.strokeStyle = theme.planetEdge;
+    ctx.lineWidth = 1;
+    ctx.stroke();
     circle(x - size * 0.25, y - size * 0.25, size * 0.22, 'rgba(255, 255, 255, 0.1)');
 
     if (index === active) {
@@ -133,7 +151,7 @@ export function startSolarSystem(jobs, onPick) {
       ctx.setLineDash([]);
     }
 
-    label(job.name, x, y + size + 16, 10, `rgba(${color}, 0.65)`);
+    label(job.name, x, y + size + 16, 10, theme.names[index]);
   }
 
   // Flies towards the picked planet, then circles it. Returns whether it's still travelling.
@@ -176,7 +194,7 @@ export function startSolarSystem(jobs, onPick) {
     ctx.save();
     ctx.translate(ship.x, ship.y);
     ctx.rotate(ship.angle);
-    shape([[8, 0], [-4, -3.5], [-1.5, 0], [-4, 3.5]], '#cdd6f4');
+    shape([[8, 0], [-4, -3.5], [-1.5, 0], [-4, 3.5]], theme.ship);
     shape([[-4, -2.5], [-6.5, 0], [-4, 2.5]], 'rgba(137, 180, 250, 0.4)');
     if (travelling) {
       const flicker = (size) => Math.random() * size;
@@ -206,6 +224,7 @@ export function startSolarSystem(jobs, onPick) {
   const loop = animate(draw, canvas);
 
   window.addEventListener('resize', () => { resize(); loop.redraw(); });
+  document.addEventListener('themechange', () => { readTheme(); loop.redraw(); });
 
   canvas.addEventListener('click', (e) => {
     const rect = canvas.getBoundingClientRect();

@@ -13,6 +13,11 @@ body.dark {
   --on-accent: #11111b;
   --nav-bg: rgba(30, 30, 46, 0.8);
   --shadow: rgba(0, 0, 0, 0.3);
+  --name-lightness: 0.78; /* job names keep their hue, at a readable brightness */
+  --sun-name: #f9e2af;
+  --ship: #cdd6f4;
+  --star-rgb: 205, 214, 244;
+  --planet-edge: transparent;
 }
 
 body.light {
@@ -20,15 +25,20 @@ body.light {
   --surface: #ccd0da;
   --border: #bcc0cc;
   --text: #4c4f69;
-  --text-soft: #6c6f85;
-  --text-muted: #9ca0b0;
-  --text-faint: #9ca0b0;
-  --text-hint: #acb0be;
+  --text-soft: #5c5f77;
+  --text-muted: #6c6f85;
+  --text-faint: #6c6f85;
+  --text-hint: #6c6f85;
   --accent: #8839ef;
   --accent-rgb: 136, 57, 239;
   --on-accent: #eff1f5;
   --nav-bg: rgba(239, 241, 245, 0.8);
   --shadow: rgba(0, 0, 0, 0.3);
+  --name-lightness: 0.46; /* job names keep their hue, at a readable brightness */
+  --sun-name: #a35200;
+  --ship: #4c4f69;
+  --star-rgb: 108, 111, 133;
+  --planet-edge: rgba(76, 79, 105, 0.35);
 }
 
 
@@ -373,7 +383,8 @@ section, footer {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 4px;
-  color: rgb(var(--job));
+  color: rgb(var(--job)); /* for browsers without the line below */
+  color: oklch(from rgb(var(--job)) var(--name-lightness) c h);
 }
 
 .exp-type {
@@ -434,6 +445,34 @@ section, footer {
   box-shadow: 0 12px 40px var(--shadow);
 }
 
+/* A full-width card with its picture beside the words */
+.project-card.featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  grid-template-rows: 1fr auto auto auto 1fr;
+  column-gap: 32px;
+}
+
+.featured > * {
+  grid-column: 2;
+}
+
+.featured picture {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-self: center;
+}
+
+.featured .project-title {
+  align-self: end;
+}
+
+.featured .project-link {
+  justify-self: center;
+  align-self: start;
+}
+
 .project-title {
   font-size: 1.3rem;
   font-weight: 700;
@@ -446,6 +485,25 @@ section, footer {
   line-height: 1.7;
   margin-bottom: 24px;
   color: var(--text-soft);
+}
+
+.project-demo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.project-link {
+  display: inline-block;
+  margin-top: 24px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.project-link:hover {
+  text-decoration: underline;
 }
 
 .project-tech {
@@ -584,6 +642,8 @@ section, footer {
   #experience { padding: 80px 20px; }
   #projects { padding: 60px 20px; }
   .projects-grid { grid-template-columns: 1fr; }
+  .project-card.featured { display: block; }
+  .project-demo { margin-bottom: 16px; }
   #contact { padding: 60px 20px; }
   .section-title { font-size: 1.4rem; }
 }

@@ -20,7 +20,7 @@ I built this to have a place on the internet that isn't LinkedIn, and to actuall
 - Neural network particle background that reacts to your mouse — floating across the entire site like ambient intelligence
 - Solar system experience section — each job is a planet orbiting a sun called "Data," because my entire career revolves around it (literally)
 - A spaceship that flies between planets when you click them, complete with engine flames and a trail
-- PETRONAS and UOB get orbit rings and moons because they were the real gigs, not internships
+- PETRONAS, UOB and Averis get orbit rings and moons because they were the real gigs, not internships
 - 3D tilt effect on project cards and experience card — they follow your cursor like they're watching you
 - Text scramble effect — hover over project titles and tech tags and watch them decode like classified files
 - Typing animation on the hero tagline because the page felt too quiet without it

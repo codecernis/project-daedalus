@@ -27,24 +27,24 @@ test('five jobs are spread between the same inner and outer rings', () => {
   }
 });
 
-test('desktop positions match the old formula', () => {
+test('desktop positions match the old formula, squeezed only to fit the height', () => {
   const view = viewFor(1100, 550);
   for (const ring of today) {
     const at = planetPosition({ ring, angle: 1.9 }, 500, view);
     const angle = 1.9 + 500 * ring.speed;
     assert.ok(Math.abs(at.x - (550 + Math.cos(angle) * 550 * ring.b)) < 1e-9);
-    assert.ok(Math.abs(at.y - (264 + Math.sin(angle) * 550 * ring.a)) < 1e-9);
+    assert.ok(Math.abs(at.y - (264 + Math.sin(angle) * 550 * ring.a)) < 8);
   }
 });
 
-for (const width of [280, 335, 390, 549, 551, 600, 700, 850]) {
+for (const width of [280, 335, 390, 549, 551, 600, 700, 850, 1100]) {
   test(`every planet and moon stays inside a ${width} px wide canvas`, () => {
     const view = viewFor(width, 550);
     for (const ring of today) {
       for (let step = 0; step < 720; step++) {
         const { x, y } = planetPosition({ ring, angle: (step * Math.PI) / 360 }, 0, view);
         assert.ok(x >= 30.9 && x <= width - 30.9, `x ${x}`);
-        if (width < 550) assert.ok(y >= 17 && y <= 550 - 33, `y ${y}`);
+        assert.ok(y >= 17.9 && y <= 550 - 35.9, `y ${y}`);
       }
     }
   });

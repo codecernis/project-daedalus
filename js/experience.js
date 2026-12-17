@@ -10,6 +10,7 @@ function readJob(card, index, cards) {
   const [moonOrbit, moonSpeed] = (card.dataset.moon ?? '').split(' ').map(Number);
   return {
     name: card.querySelector('.exp-company').textContent,
+    nameColor: () => getComputedStyle(card.querySelector('.exp-company')).color,
     color: getComputedStyle(card).getPropertyValue('--job').trim(),
     size: Number(card.dataset.size ?? 12),
     angle: Number(card.dataset.angle ?? index * 2.4),
@@ -21,6 +22,7 @@ function readJob(card, index, cards) {
 export function startExperience() {
   const list = document.getElementById('jobs');
   const cards = [...list.querySelectorAll('.job')];
+  const newest = cards.length - 1;
   let fading;
 
   function show(picked) {
@@ -33,10 +35,10 @@ export function startExperience() {
     }, FADE_MS);
   }
 
-  startSolarSystem(cards.map(readJob), show);
+  startSolarSystem(cards.map(readJob), newest, show);
 
   list.classList.add('interactive');
-  cards[0].classList.add('current', 'visible');
+  cards[newest].classList.add('current', 'visible');
 
   cards.forEach((card) => {
     const role = card.querySelector('.exp-role');
