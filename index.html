@@ -11,17 +11,20 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="styles.css">
+
+    <!-- Lays the page out for the fly-in from the start. If the script can't load, this is undone. -->
+    <script>document.documentElement.classList.add('js')</script>
 </head>
 
 <body class="dark">
-    <canvas id="particles"></canvas>
+    <canvas id="stars" aria-hidden="true"></canvas>
 
 <!-- Navigation -->
 <nav id="navbar">
     <a href="#hero" class="nav-logo">{KC}</a>
     <ul class="nav-links">
-        <li><a href="#about">About</a></li>
         <li><a href="#experience">Experience</a></li>
+        <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#contact">Contact</a></li>
     </ul>
@@ -29,91 +32,31 @@
     <div id="progress-bar"></div>
 </nav>
 
- <!-- Hero Section -->
+<!-- The opening: the jobs orbit the sun, and scrolling flies into the Flight Log -->
 <section id="hero">
-  <div class="hero-content">
-    <div class="hero-text">
-      <p class="hero-greeting">Hi, I'm</p>
-      <h1 class="hero-name">Kyle Chong.</h1>
-      <h2 class="hero-tagline" id="typed-text">Sciencing a brighter future through data.</h2>
-      <p class="hero-description">
-        Business Associate. Developer After Hours.
-        Building Things and Learning in Real-Time.
-      </p>
-    </div>
-    <div class="hero-image">
-      <img src="Photos/profile.jpg" alt="Kyle Chong" width="600" height="800">
-    </div>
-  </div>
-</section>
-
-<!-- About Section -->
-<section id="about">
-    <h2 class="section-title"><span class="section-number">01.</span> Intercepted Transmission</h2>
-    <div class="about-grid">
-        <div class="about-text">
-            <p>
-                I studied Computer Science, specialising in Data Analytics, and I'm now at
-                <strong>Averis</strong>, by way of <strong>United Overseas Bank</strong> and <strong>PETRONAS</strong>.
-                Occasionally useful at intersecting data, finance, and technology.
-            </p>
-
-            <p>
-                I always have too many ideas and not enough time. I love development and I love
-                studying, so one idea usually turns into three more before the first is finished. That's how I ended up with an engine that makes imaginary Bitcoin trades
-                (Project Argus) and a speed-reader for webnovels (Project Asteria). Where it all leads
-                is still open. The short game is figuring out why my code broke again.
-            </p>
-
-            <p>
-                My motto is to always find the laziest way to get something done. I didn't come up
-                with it, because borrowing one was the laziest way to get a motto.
-            </p>
-
-            <p>
-                Off-duty, I'm reading manhwa, auditing coffee shops for research purposes, or getting
-                my ego recalibrated in martial arts or video games.
-            </p>
-
-        </div>
-
-        <div class="about-skills">
-            <h3 class="skills-heading">Tech I Supposedly Should Know</h3>
-            
-            <p class="skills-category">Programming Languages</p>
-            <div class="skills-grid">
-                <span class="skill-chip">Python</span>
-                <span class="skill-chip">SQL</span>
-                <span class="skill-chip">R</span>
-                <span class="skill-chip">HTML</span>
-                <span class="skill-chip">CSS</span>
-                <span class="skill-chip">JavaScript</span>
+    <div class="trip">
+        <div class="stage">
+            <canvas id="solarBack" aria-hidden="true"></canvas>
+            <h1 class="hero-name"><span id="name-first">Kyle</span> <span id="name-last">Chong</span></h1>
+            <div id="sun">
+                <!-- To put a photo in the sun, take the arrows off the next line. A square, or a face in the middle, works best. -->
+                <!-- <img src="Photos/profile.jpg" alt="Kyle Chong"> -->
             </div>
-
-            <p class="skills-category">Microsoft & BI Tools</p>
-            <div class="skills-grid">
-                <span class="skill-chip">Excel</span>
-                <span class="skill-chip">PowerBI</span>
-                <span class="skill-chip">PowerApps</span>
-                <span class="skill-chip">Power Query</span>
-            </div>
-
-            <p class="skills-category">Technology</p>
-            <div class="skills-grid">
-                <span class="skill-chip">Docker</span>
-                <span class="skill-chip">Git</span>
+            <canvas id="solarFront" aria-hidden="true"></canvas>
+            <div class="hero-intro" id="intro">
+                <h2 class="hero-tagline" id="typed-text">Sciencing a brighter future through data.</h2>
+                <p class="hero-description">
+                    Business Associate. Developer After Hours.
+                    Building Things and Learning in Real-Time.
+                </p>
+                <p class="fly-hint">Scroll to fly in ↓</p>
             </div>
         </div>
-    </div>    
-
-</section>
-
-<!-- Experience Section -->
-<section id="experience">
-    <h2 class="section-title"><span class="section-number">02.</span> Flight Log</h2>
-    <div class="solar-system-container">
-        <canvas id="solarCanvas"></canvas>
     </div>
+
+    <span id="experience"></span>
+    <div class="flight-log" id="flight-log">
+    <h2 class="section-title"><span class="section-number">01.</span> Flight Log</h2>
 
     <!-- One block per job, oldest first. Each becomes a planet, from the inner ring outwards.
          --job: colour (r, g, b)   data-size: planet size   data-angle: where it starts
@@ -191,7 +134,74 @@
             </p>
         </li>
     </ol>
-    <p class="exp-hint">Click a planet to navigate</p>
+
+    <div class="job-steps">
+        <button id="older-job">← Older</button>
+        <p class="exp-hint">Click a planet to navigate</p>
+        <button id="newer-job">Newer →</button>
+    </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about">
+    <h2 class="section-title"><span class="section-number">02.</span> Intercepted Transmission</h2>
+    <div class="about-grid">
+        <div class="about-text">
+            <p>
+                I studied Computer Science, specialising in Data Analytics, and I'm now at
+                <strong>Averis</strong>, by way of <strong>United Overseas Bank</strong> and <strong>PETRONAS</strong>.
+                Occasionally useful at intersecting data, finance, and technology.
+            </p>
+
+            <p>
+                I always have too many ideas and not enough time. I love development and I love
+                studying, so one idea usually turns into three more before the first is finished. That's how I ended up with an engine that makes imaginary Bitcoin trades
+                (Project Argus) and a speed-reader for webnovels (Project Asteria). Where it all leads
+                is still open. The short game is figuring out why my code broke again.
+            </p>
+
+            <p>
+                My motto is to always find the laziest way to get something done. I didn't come up
+                with it, because borrowing one was the laziest way to get a motto.
+            </p>
+
+            <p>
+                Off-duty, I'm reading manhwa, auditing coffee shops for research purposes, or getting
+                my ego recalibrated in martial arts or video games.
+            </p>
+
+        </div>
+
+        <div class="about-skills">
+            <h3 class="skills-heading">Tech I Supposedly Should Know</h3>
+            
+            <p class="skills-category">Programming Languages</p>
+            <div class="skills-grid">
+                <span class="skill-chip">Python</span>
+                <span class="skill-chip">SQL</span>
+                <span class="skill-chip">R</span>
+                <span class="skill-chip">HTML</span>
+                <span class="skill-chip">CSS</span>
+                <span class="skill-chip">JavaScript</span>
+            </div>
+
+            <p class="skills-category">Microsoft & BI Tools</p>
+            <div class="skills-grid">
+                <span class="skill-chip">Excel</span>
+                <span class="skill-chip">PowerBI</span>
+                <span class="skill-chip">PowerApps</span>
+                <span class="skill-chip">Power Query</span>
+            </div>
+
+            <p class="skills-category">Technology</p>
+            <div class="skills-grid">
+                <span class="skill-chip">Docker</span>
+                <span class="skill-chip">Git</span>
+            </div>
+        </div>
+    </div>    
+
 </section>
 
 <!-- Projects Section -->
@@ -303,7 +313,7 @@
 </footer>
 
 <button id="back-to-top">↑</button>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js" onerror="document.documentElement.classList.remove('js')"></script>
 
 </body>
 </html>

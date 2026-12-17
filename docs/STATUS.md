@@ -8,16 +8,15 @@ The rebuilt foundations are live from `main` at <https://codecernis.github.io/pr
 
 The content was updated on 2026-12-17: Averis, Asteria, project links, new wording, and light mode that can be read.
 
-A new opening screen is designed but not built, on the branch `feat/opening`: [design](superpowers/specs/2026-12-17-opening-design.md).
+A new opening screen is built on the branch `feat/opening`, not merged or pushed: [design](superpowers/specs/2026-12-17-opening-design.md).
 
 ## Open
 
-- Kyle: approve the opening screen design.
+- Kyle: preview the opening screen, then say whether to merge and push.
 - Kyle: find a new photo. Head and shoulders, plain dark background, warm light from one side, at least 1,000 x 1,000 pixels.
 - Kyle: look at it on a real phone. Safari and Firefox are unchecked too.
 - Kyle: what is Averis's brand colour? Its website didn't answer, so the planet is green from the site's own palette.
 - Virtual Air and MAMAPRENEUR have no link, because no public one was found.
-- In dark mode, the planet hint and job type are still faint.
 - The old photo, with its GPS location, stays in the public git history.
 
 ## Decisions
@@ -36,6 +35,9 @@ A new opening screen is designed but not built, on the branch `feat/opening`: [d
 | 2026-12-17 | Commits carry no AI credit | Kyle's call. Six public commits were rewritten to match |
 | 2026-12-17 | Asteria gets a full-width card with its demo | Beside the other cards it left a big gap |
 | 2026-12-17 | Job names keep their brand hue but change brightness with the theme | mSix was invisible in light mode, and UOB was dim in dark |
+| 2026-12-17 | The solar system is the opening screen, in JetBrains Mono, with a plain sun until there's a new photo | Kyle's call, from a mock-up |
+| 2026-12-17 | The job card is part of the page, pulled up over the stage, not floating on it | On short phones the page just scrolls on, so the card can't cover the rings |
+| 2026-12-17 | All jobs share a spot as tall as the longest | The page doesn't jump when the job changes |
 | 2026-12-17 | Clicking between two planets picks the nearer one | They sit closer together on phones |
 
 ## Timeline
@@ -49,3 +51,4 @@ A new opening screen is designed but not built, on the branch `feat/opening`: [d
 | 2026-12-17 | New content built and checked on `feat/content` |
 | 2026-12-17 | Content merged to `main` and pushed on Kyle's word |
 | 2026-12-17 | New opening screen mocked up and designed |
+| 2026-12-17 | Opening screen built and checked on `feat/opening` |

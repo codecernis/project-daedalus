@@ -1,59 +1,84 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ringFor, viewFor, planetPosition } from '../js/orbits.js';
+import { ringFor, systemFor, planetPosition } from '../js/orbits.js';
 
-const today = [
-  { a: 0.16, b: 0.28, speed: 0.003 },
-  { a: 0.26, b: 0.42, speed: 0.002 },
-  { a: 0.36, b: 0.58, speed: 0.0014 },
-  { a: 0.46, b: 0.78, speed: 0.001 },
+const JOBS = [8, 9, 14, 17, 18].map((size, i) => ({ size, moon: [0, 0, 24, 28, 28][i], ring: ringFor(i, 5) }));
+
+// Screen sizes, with what sits above and below the rings on each.
+const SCREENS = [
+  { name: 'desktop', width: 1280, top: 76, openFloor: 660, logFloor: 450 },
+  { name: 'wide', width: 1920, top: 76, openFloor: 940, logFloor: 730 },
+  { name: 'tablet', width: 768, top: 76, openFloor: 884, logFloor: 660 },
+  { name: 'phone', width: 375, top: 92, openFloor: 672, logFloor: 400 },
+  { name: 'short phone', width: 375, top: 92, openFloor: 527, logFloor: 352 },
+  { name: 'small phone', width: 320, top: 92, openFloor: 428, logFloor: 352 },
+  { name: 'big phone', width: 430, top: 92, openFloor: 792, logFloor: 540 },
+  { name: 'phone on its side', width: 740, top: 76, openFloor: 330, logFloor: 336 },
 ];
 
-test('four jobs get exactly the rings the site had before', () => {
-  today.forEach((ring, i) => assert.deepEqual(ringFor(i, 4), ring));
+test('jobs are spread evenly from the inner ring to the outer one', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map((i) => ringFor(i, 5).place), [0, 0.25, 0.5, 0.75, 1]);
+  assert.equal(ringFor(0, 1).place, 0);
 });
 
-test('one job gets the inner ring', () => {
-  assert.deepEqual(ringFor(0, 1), today[0]);
+test('planets keep the speeds they always had, slower further out', () => {
+  assert.deepEqual([0, 1, 2, 3].map((i) => ringFor(i, 4).speed), [0.003, 0.002, 0.0014, 0.001]);
+  for (let i = 1; i < 5; i++) assert.ok(ringFor(i, 5).speed < ringFor(i - 1, 5).speed);
 });
 
-test('five jobs are spread between the same inner and outer rings', () => {
-  const rings = [0, 1, 2, 3, 4].map((i) => ringFor(i, 5));
-  assert.deepEqual(rings[0], today[0]);
-  assert.deepEqual(rings[4], today[3]);
-  for (let i = 1; i < 5; i++) {
-    assert.ok(rings[i].a > rings[i - 1].a && rings[i].b > rings[i - 1].b);
-    assert.ok(rings[i].speed < rings[i - 1].speed);
-  }
-});
-
-test('desktop positions match the old formula, squeezed only to fit the height', () => {
-  const view = viewFor(1100, 550);
-  for (const ring of today) {
-    const at = planetPosition({ ring, angle: 1.9 }, 500, view);
-    const angle = 1.9 + 500 * ring.speed;
-    assert.ok(Math.abs(at.x - (550 + Math.cos(angle) * 550 * ring.b)) < 1e-9);
-    assert.ok(Math.abs(at.y - (264 + Math.sin(angle) * 550 * ring.a)) < 8);
-  }
-});
-
-for (const width of [280, 335, 390, 549, 551, 600, 700, 850, 1100]) {
-  test(`every planet and moon stays inside a ${width} px wide canvas`, () => {
-    const view = viewFor(width, 550);
-    for (const ring of today) {
-      for (let step = 0; step < 720; step++) {
-        const { x, y } = planetPosition({ ring, angle: (step * Math.PI) / 360 }, 0, view);
-        assert.ok(x >= 30.9 && x <= width - 30.9, `x ${x}`);
-        assert.ok(y >= 17.9 && y <= 550 - 35.9, `y ${y}`);
+for (const screen of SCREENS) {
+  const everyPosition = (check) => {
+    for (let progress = 0; progress <= 1; progress += 0.1) {
+      const system = systemFor(screen, progress);
+      const floor = screen.openFloor + (screen.logFloor - screen.openFloor) * system.ease;
+      for (const job of JOBS) {
+        for (let step = 0; step < 180; step++) {
+          const at = planetPosition({ ring: job.ring, angle: (step * Math.PI) / 90 }, 0, system);
+          check({ job, at, system, floor, radius: job.size * at.scale });
+        }
       }
     }
+  };
+
+  test(`${screen.name}: planets stay clear of the menu and of what is below, all the way in`, () => {
+    everyPosition(({ at, floor, radius }) => {
+      assert.ok(at.y - radius - 6 >= screen.top - 0.5, `top ${at.y - radius}`);
+      assert.ok(at.y + radius + 20 <= floor + 0.5, `bottom ${at.y + radius} of ${floor}`);
+    });
   });
 
-  test(`the inner planet clears the sun at ${width} px`, () => {
-    const view = viewFor(width, 550);
-    for (let step = 0; step < 360; step++) {
-      const { x, y } = planetPosition({ ring: today[0], angle: (step * Math.PI) / 180 }, 0, view);
-      assert.ok(Math.hypot(x - view.centerX, y - view.centerY) >= 28 + 8, `${width}`);
-    }
+  test(`${screen.name}: planets and moons stay inside the sides`, () => {
+    everyPosition(({ job, at, radius }) => {
+      const reach = Math.max(radius, job.moon * at.scale + 2.5);
+      assert.ok(at.x - reach >= 0 && at.x + reach <= screen.width, `x ${at.x} reach ${reach}`);
+    });
+  });
+
+  test(`${screen.name}: planets never touch the sun`, () => {
+    everyPosition(({ at, system, radius }) => {
+      const gap = Math.hypot(at.x - system.centerX, at.y - system.centerY) - system.sun - radius;
+      assert.ok(gap >= 0, `gap ${gap}`);
+    });
   });
 }
+
+test('the sun stays the biggest thing in the sky', () => {
+  for (const screen of SCREENS) {
+    for (const progress of [0, 1]) {
+      const system = systemFor(screen, progress);
+      assert.ok(system.sun > 18 * system.size * 1.15, `${screen.name} at ${progress}: ${system.sun}`);
+    }
+  }
+});
+
+test('only tall, narrow screens stand the rings upright', () => {
+  const upright = SCREENS.filter((screen) => systemFor(screen, 0).upright).map(({ name }) => name);
+  assert.deepEqual(upright, ['phone', 'short phone', 'small phone', 'big phone']);
+});
+
+test('planets on the near side are lower and bigger', () => {
+  const system = systemFor(SCREENS[0], 0);
+  const near = planetPosition({ ring: ringFor(2, 5), angle: Math.PI / 2 }, 0, system);
+  const far = planetPosition({ ring: ringFor(2, 5), angle: -Math.PI / 2 }, 0, system);
+  assert.ok(near.y > far.y && near.scale > far.scale && near.depth > 0 && far.depth < 0);
+});

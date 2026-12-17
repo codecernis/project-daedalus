@@ -17,8 +17,8 @@ I built this to have a place on the internet that isn't LinkedIn, and to actuall
 - Frosted glass navbar that shrinks when you scroll, because subtlety is a personality trait
 
 **The Interactive Bits**
-- Neural network particle background that reacts to your mouse — floating across the entire site like ambient intelligence
-- Solar system experience section — each job is a planet orbiting a sun called "Data," because my entire career revolves around it (literally)
+- A star field across the entire site that drifts as you scroll, because the planets needed somewhere to live
+- Solar system experience section — the first thing you see. Each job is a planet orbiting the sun, and scrolling flies you into the flight log
 - A spaceship that flies between planets when you click them, complete with engine flames and a trail
 - PETRONAS, UOB and Averis get orbit rings and moons because they were the real gigs, not internships
 - 3D tilt effect on project cards and experience card — they follow your cursor like they're watching you
@@ -41,7 +41,7 @@ I built this to have a place on the internet that isn't LinkedIn, and to actuall
 - HTML
 - CSS
 - JavaScript
-- Canvas API (two of them — one for the neural network, one for the solar system)
+- Canvas API (three of them — one for the stars, two for the solar system, so planets can pass behind my name)
 - JetBrains Mono
 - Catppuccin colour palette (Mocha + Latte)
 - GitHub Pages

@@ -1,6 +1,6 @@
 # Opening screen: the solar system comes first
 
-Status: waiting for Kyle's approval. Nothing is built.
+Status: approved by Kyle on 2026-12-17, and built. Evidence is in [PROOF.md](../../../PROOF.md).
 
 ## Why
 

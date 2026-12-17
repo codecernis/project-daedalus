@@ -1,29 +1,54 @@
-// Draws the jobs as planets around a sun called Data, with a spaceship that
-// flies to whichever one is picked.
+// The jobs as planets around the sun, with a spaceship that flies to whichever
+// one is picked. Scrolling takes it from the opening to the Flight Log.
+// Far planets are drawn behind the name, near ones in front.
 import { animate, prefersReducedMotion } from './loop.js';
-import { planetPosition, viewFor } from './orbits.js';
+import { planetPosition, systemFor } from './orbits.js';
 
-const SUN_RADIUS = 28;
-const STARS = 70;
-const TRAIL_LENGTH = 20;
+const LEAST_ROOM = 240; // the rings never get less height than this
+const TRAIL_LENGTH = 26;
 const CLICK_ROOM = 20;
+const SHADE = [17, 17, 27];
+
+const $ = (id) => document.getElementById(id);
+const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
 
 export function startSolarSystem(jobs, first, onPick) {
-  const canvas = document.getElementById('solarCanvas');
-  const ctx = canvas.getContext('2d');
-  let width, height, view;
+  const [back, front] = ['solarBack', 'solarFront'].map((id) => $(id).getContext('2d'));
+  const stage = front.canvas.parentElement;
+  const trip = stage.parentElement;
+  const hero = trip.parentElement;
+  const [intro, log, sun, firstName, lastName] = ['intro', 'flight-log', 'sun', 'name-first', 'name-last'].map($);
+
+  let screen, names, theme, system, applied;
   let time = 0;
   let active = first;
-  let theme;
+  let hovered = -1;
+  let ship = null;
 
-  function resize() {
-    const density = window.devicePixelRatio || 1;
-    width = canvas.parentElement.clientWidth;
-    height = canvas.parentElement.clientHeight;
-    canvas.width = width * density;
-    canvas.height = height * density;
-    ctx.setTransform(density, 0, 0, density, 0, 0);
-    view = viewFor(width, height);
+  // ---- Measuring -------------------------------------------------------------
+
+  function measure() {
+    const width = stage.clientWidth;
+    const height = stage.clientHeight;
+    const top = width <= 480 ? 92 : 76; // clear of the menu
+    const cardRoom = clamp(log.offsetHeight, 0, Math.max(0, height - top - LEAST_ROOM));
+    hero.style.setProperty('--card-room', `${cardRoom}px`);
+    screen = { width, height, top, openFloor: height - intro.offsetHeight - 32, logFloor: height - cardRoom - 8 };
+
+    const density = Math.min(window.devicePixelRatio || 1, 2);
+    for (const ctx of [back, front]) {
+      ctx.canvas.width = width * density;
+      ctx.canvas.height = height * density;
+      ctx.setTransform(density, 0, 0, density, 0, 0);
+    }
+
+    const opening = systemFor(screen, 0);
+    const area = screen.openFloor - top;
+    const size = opening.upright ? Math.min(width * 0.19, area * 0.125) : Math.min(width * 0.092, area * 0.24);
+    firstName.style.fontSize = lastName.style.fontSize = `${size}px`;
+    names = { size, first: firstName.offsetWidth, last: lastName.offsetWidth };
+    ship = null;
+    applied = null;
   }
 
   // The canvas can't see CSS, so the theme's colours are read out for it.
@@ -31,212 +56,220 @@ export function startSolarSystem(jobs, first, onPick) {
     const style = getComputedStyle(document.body);
     const value = (name) => style.getPropertyValue(name).trim();
     theme = {
-      sunName: value('--sun-name'),
+      sun: value('--sun-rgb'),
+      ring: value('--ring-rgb'),
       ship: value('--ship'),
-      star: value('--star-rgb'),
-      planetEdge: value('--planet-edge'),
       names: jobs.map((job) => job.nameColor()),
     };
   }
 
-  resize();
-  readTheme();
+  // 0 at the top of the page, 1 at the end of the flight. With reduced motion
+  // it's one or the other, so nothing moves along with the scrolling.
+  function progress() {
+    const flown = clamp(window.scrollY / (trip.offsetHeight - screen.height));
+    return prefersReducedMotion() ? Number(flown > 0.5) : flown;
+  }
 
-  const stars = Array.from({ length: STARS }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    size: Math.random() + 0.2,
-    twinkleSpeed: Math.random() * 0.02 + 0.005,
-    twinkleOffset: Math.random() * Math.PI * 2,
-  }));
+  // ---- The name and the sun --------------------------------------------------
 
-  const positionOf = (job) => planetPosition(job, time, view);
-  const ship = { ...positionOf(jobs[active]), angle: 0, trail: [], sinceTrail: 0 };
+  function place(element, x, y, opacity = 1) {
+    element.style.transform = `translate(${x}px, ${y}px)`;
+    element.style.opacity = opacity;
+  }
 
-  function circle(x, y, radius, fill) {
+  function arrange(flown) {
+    if (applied === flown) return;
+    applied = flown;
+    const { centerX: x, centerY: y, sun: r, ease, upright } = system;
+    const { size } = names;
+    const opacity = clamp(1 - ease * 1.7);
+
+    sun.style.width = sun.style.height = `${r * 2}px`;
+    place(sun, x - r, y - r);
+
+    if (upright) {
+      place(firstName, x - names.first / 2, y - r - size * 1.35 - ease * 90, opacity);
+      place(lastName, x - names.last / 2, y + r + size * 0.35 + ease * 90, opacity);
+    } else {
+      const gap = r + screen.width * 0.03;
+      const drift = ease * screen.width * 0.3;
+      place(firstName, x - gap - names.first - drift, y - size / 2, opacity);
+      place(lastName, x + gap + drift, y - size / 2, opacity);
+    }
+    intro.style.opacity = clamp(1 - flown * 3.2);
+  }
+
+  // ---- Drawing ---------------------------------------------------------------
+
+  function circle(ctx, x, y, radius, fill) {
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fillStyle = fill;
     ctx.fill();
   }
 
-  function glow(x, y, from, to, color, strength) {
+  function glow(ctx, x, y, from, to, color, strength) {
     const gradient = ctx.createRadialGradient(x, y, from, x, y, to);
     gradient.addColorStop(0, `rgba(${color}, ${strength})`);
     gradient.addColorStop(1, `rgba(${color}, 0)`);
-    circle(x, y, to, gradient);
+    circle(ctx, x, y, to, gradient);
   }
 
-  function shape(points, fill) {
+  function drawRing(ctx, job, isActive) {
+    const near = ctx === front;
     ctx.beginPath();
-    points.forEach(([x, y]) => ctx.lineTo(x, y));
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
+    ctx.ellipse(system.centerX, system.centerY, system.radiusX(job.ring), system.radiusY(job.ring),
+      system.tilt, near ? 0 : Math.PI, near ? Math.PI : Math.PI * 2);
+    ctx.strokeStyle = `rgba(${isActive ? job.color : theme.ring}, ${(isActive ? 0.55 : 0.2) * (near ? 1 : 0.6)})`;
+    ctx.lineWidth = isActive ? 1.4 : 1;
+    ctx.stroke();
   }
 
-  // Names slide inwards rather than run off the edge.
-  function label(text, x, y, size, fill) {
-    ctx.font = `${size}px JetBrains Mono`;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = fill;
-    const half = ctx.measureText(text).width / 2 + 2;
-    ctx.fillText(text, Math.max(half, Math.min(width - half, x)), y);
-  }
+  function drawPlanet({ job, index, x, y, depth, scale }) {
+    const ctx = depth < 0 ? back : front;
+    const radius = job.size * scale;
+    glow(ctx, x, y, radius * 0.6, radius * 2.3, job.color, 0.28);
 
-  function drawStars() {
-    for (const star of stars) {
-      const twinkle = Math.sin(time * star.twinkleSpeed + star.twinkleOffset) * 0.25 + 0.3;
-      circle(star.x * width, star.y * height, star.size, `rgba(${theme.star}, ${twinkle})`);
+    // Lit from the side that faces the sun.
+    const away = Math.hypot(system.centerX - x, system.centerY - y) || 1;
+    const lit = [x + ((system.centerX - x) / away) * radius * 0.5, y + ((system.centerY - y) / away) * radius * 0.5];
+    const surface = ctx.createRadialGradient(...lit, radius * 0.1, x, y, radius * 1.05);
+    surface.addColorStop(0, `rgb(${job.color})`);
+    surface.addColorStop(1, `rgb(${job.shade})`);
+    circle(ctx, x, y, radius, surface);
+
+    if (job.moon) {
+      const angle = time * job.moon.speed;
+      const orbit = job.moon.orbit * scale;
+      circle(ctx, x + Math.cos(angle) * orbit, y + Math.sin(angle) * orbit * 0.35, 2.4, `rgba(${job.color}, 0.8)`);
     }
-  }
 
-  function drawSun() {
-    const { centerX: x, centerY: y } = view;
-    const r = SUN_RADIUS;
-    const pulse = Math.sin(time * 0.015) * 3;
-    glow(x, y, r, r + 50 + pulse, '249, 226, 175', 0.06);
-    glow(x, y, r * 0.5, r + 25 + pulse, '250, 179, 135', 0.12);
-    const surface = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
-    surface.addColorStop(0, '#f9e2af');
-    surface.addColorStop(0.4, '#fab387');
-    surface.addColorStop(1, '#e8834a');
-    circle(x, y, r, surface);
-    circle(x - r * 0.2, y - r * 0.2, r * 0.3, 'rgba(255, 255, 255, 0.12)');
-    label('Data', x, y + r + 18, 12, theme.sunName);
-  }
-
-  function drawRing(job, isActive) {
-    ctx.beginPath();
-    ctx.ellipse(view.centerX, view.centerY, view.radiusX(job.ring), view.radiusY(job.ring), 0, 0, Math.PI * 2);
-    ctx.strokeStyle = isActive ? `rgba(${job.color}, 0.18)` : 'rgba(88, 91, 112, 0.15)';
-    ctx.lineWidth = isActive ? 1 : 0.5;
-    ctx.stroke();
-  }
-
-  function drawMoon({ color, moon }, x, y) {
-    const angle = time * moon.speed;
-    ctx.beginPath();
-    ctx.ellipse(x, y, moon.orbit, moon.orbit * 0.35, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(${color}, 0.12)`;
-    ctx.lineWidth = 0.5;
-    ctx.stroke();
-    circle(x + Math.cos(angle) * moon.orbit, y + Math.sin(angle) * moon.orbit * 0.35, 2.5, `rgba(${color}, 0.4)`);
-  }
-
-  function drawPlanet({ job, index, x, y }) {
-    const { color, size } = job;
-    if (job.moon) drawMoon(job, x, y);
-
-    glow(x, y, size * 0.3, size + 12 + Math.sin(time * 0.018 + index * 1.5) * 2, color, 0.15);
-
-    const surface = ctx.createRadialGradient(
-      x - size * 0.3, y - size * 0.3, size * 0.1, x + size * 0.1, y + size * 0.1, size);
-    surface.addColorStop(0, `rgba(${color}, 1)`);
-    surface.addColorStop(0.6, `rgba(${color}, 0.75)`);
-    surface.addColorStop(1, `rgba(${color}, 0.3)`);
-    circle(x, y, size, surface);
-    ctx.strokeStyle = theme.planetEdge;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    circle(x - size * 0.25, y - size * 0.25, size * 0.22, 'rgba(255, 255, 255, 0.1)');
-
-    if (index === active) {
+    if (index === active || index === hovered) {
       ctx.beginPath();
-      ctx.arc(x, y, size + 5, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${color}, 0.5)`;
+      ctx.arc(x, y, radius + 5, 0, Math.PI * 2);
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = `rgb(${job.color})`;
       ctx.lineWidth = 1.5;
-      ctx.setLineDash([3, 3]);
       ctx.stroke();
       ctx.setLineDash([]);
     }
 
-    label(job.name, x, y + size + 16, 10, theme.names[index]);
   }
 
-  // Flies towards the picked planet, then circles it. Returns whether it's still travelling.
-  function moveShip(delta) {
-    const { size } = jobs[active];
-    const target = positionOf(jobs[active]);
+  // Planet names keep out of the way of the big letters, and come back on the way in.
+  // They're always drawn in front, so the sun can't cover them.
+  function drawLabel({ job, index, x, y, scale }) {
+    const ctx = front;
+    const clearOfName = system.upright ? 0 : clamp((Math.abs(y - system.centerY) - names.size * 0.45) / 30);
+    ctx.globalAlpha = Math.max(clearOfName, clamp((system.ease - 0.4) / 0.4), index === hovered ? 1 : 0);
+    ctx.font = '11px JetBrains Mono';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = theme.names[index];
+    const half = ctx.measureText(job.name).width / 2 + 4;
+    ctx.fillText(job.name, clamp(x, half, screen.width - half), y + job.size * scale + 17);
+    ctx.globalAlpha = 1;
+  }
+
+  // Flies to the picked planet, then circles it.
+  function drawShip(delta, { job, x, y, depth, scale }) {
+    const radius = job.size * scale + 13;
+    const circling = time * 0.03;
+    const target = { x: x + Math.cos(circling) * radius, y: y + Math.sin(circling) * radius * 0.6 };
+    ship ??= { ...target, angle: circling + Math.PI / 2, trail: [], sinceTrail: 0 };
+
     const dx = target.x - ship.x;
     const dy = target.y - ship.y;
     const distance = Math.hypot(dx, dy);
-
-    if (distance > size + 8 && !prefersReducedMotion()) {
-      const step = Math.min(distance * 0.03, 4.5) * delta;
+    const step = prefersReducedMotion() ? distance : Math.min(distance, Math.max(distance * 0.06, 0.6) * delta);
+    if (step > 0) {
       ship.x += (dx / distance) * step;
       ship.y += (dy / distance) * step;
       ship.angle = Math.atan2(dy, dx);
-      ship.sinceTrail += delta;
-      if (ship.sinceTrail >= 0.99) {
-        ship.sinceTrail = 0;
-        ship.trail.push({ x: ship.x, y: ship.y, age: 0 });
-        if (ship.trail.length > TRAIL_LENGTH) ship.trail.shift();
-      }
-    } else {
-      const angle = time * 0.02;
-      ship.x = target.x + Math.cos(angle) * (size + 10);
-      ship.y = target.y + Math.sin(angle) * (size + 10) * 0.6;
-      ship.angle = angle + Math.PI * 0.5;
     }
-    return distance > size + 10 && !prefersReducedMotion();
-  }
 
-  function drawShip(delta) {
-    const travelling = moveShip(delta);
+    ship.sinceTrail += delta;
+    if (ship.sinceTrail >= 0.99) {
+      ship.sinceTrail = 0;
+      ship.trail.push({ x: ship.x, y: ship.y });
+      if (ship.trail.length > TRAIL_LENGTH) ship.trail.shift();
+    }
 
-    ship.trail.forEach((puff, i) => {
-      puff.age += delta;
-      const alpha = (1 - puff.age / 45) * 0.3;
-      if (alpha > 0) circle(puff.x, puff.y, 1.2 * (1 - i / ship.trail.length), `rgba(250, 179, 135, ${alpha})`);
-    });
-
+    const ctx = depth < 0 && distance < 60 ? back : front;
+    ship.trail.forEach((puff, i) => circle(ctx, puff.x, puff.y, i / 17, `rgba(${theme.sun}, ${i / 60})`));
     ctx.save();
     ctx.translate(ship.x, ship.y);
     ctx.rotate(ship.angle);
-    shape([[8, 0], [-4, -3.5], [-1.5, 0], [-4, 3.5]], theme.ship);
-    shape([[-4, -2.5], [-6.5, 0], [-4, 2.5]], 'rgba(137, 180, 250, 0.4)');
-    if (travelling) {
-      const flicker = (size) => Math.random() * size;
-      shape([
-        [-1.5, 0],
-        [-7 - flicker(4), -1.5 + flicker(3)],
-        [-5 - flicker(2), 0],
-        [-7 - flicker(4), 1.5 - flicker(3)],
-      ], `rgba(250, 179, 135, ${0.35 + flicker(0.3)})`);
-    }
+    ctx.beginPath();
+    [[9, 0], [-5, -4.5], [-2, 0], [-5, 4.5]].forEach((point) => ctx.lineTo(...point));
+    ctx.closePath();
+    ctx.fillStyle = theme.ship;
+    ctx.fill();
     ctx.restore();
   }
 
+  const planetsNow = () => jobs.map((job, index) => ({ job, index, ...planetPosition(job, time, system) }));
+
   function draw(delta) {
-    ctx.clearRect(0, 0, width, height);
     time += delta;
-    drawStars();
-    drawSun();
-    jobs.forEach((job, i) => drawRing(job, i === active));
-    jobs
-      .map((job, index) => ({ job, index, ...positionOf(job) }))
-      .sort((a, b) => a.y - b.y) // nearer planets in front
-      .forEach(drawPlanet);
-    drawShip(delta);
+    const flown = progress();
+    system = systemFor(screen, flown);
+    arrange(flown);
+
+    for (const ctx of [back, front]) {
+      ctx.clearRect(0, 0, screen.width, screen.height);
+      jobs.forEach((job, i) => drawRing(ctx, job, i === active));
+    }
+    const pulse = Math.sin(time * 0.015) * 0.12;
+    glow(back, system.centerX, system.centerY, system.sun * 0.8, system.sun * (3.1 + pulse), theme.sun, 0.3);
+
+    const planets = planetsNow();
+    [...planets].sort((a, b) => a.depth - b.depth).forEach(drawPlanet);
+    planets.forEach(drawLabel);
+    drawShip(delta, planets[active]);
   }
 
-  const loop = animate(draw, canvas);
+  // ---- Starting up and listening ---------------------------------------------
 
-  window.addEventListener('resize', () => { resize(); loop.redraw(); });
+  for (const job of jobs) {
+    job.shade = job.color.split(',').map((part, i) => Math.round(Number(part) * 0.45 + SHADE[i] * 0.55)).join(', ');
+  }
+  readTheme();
+  measure();
+  const loop = animate(draw, stage);
+  loop.redraw();
+  stage.classList.add('ready');
+
+  // Sizes change with the window, the font arriving, or a longer job.
+  const sizes = new ResizeObserver(() => { measure(); loop.redraw(); });
+  [stage, intro, log].forEach((element) => sizes.observe(element));
+  document.fonts.ready.then(() => { measure(); loop.redraw(); });
   document.addEventListener('themechange', () => { readTheme(); loop.redraw(); });
+  window.addEventListener('scroll', () => { if (prefersReducedMotion()) loop.redraw(); }, { passive: true });
 
-  canvas.addEventListener('click', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const reach = jobs.map((job) => {
-      const { x, y } = positionOf(job);
-      return Math.hypot(e.clientX - rect.left - x, e.clientY - rect.top - y) - job.size;
-    });
-    const nearest = reach.indexOf(Math.min(...reach));
-    if (reach[nearest] >= CLICK_ROOM) return;
-    active = nearest;
-    ship.trail = [];
-    onPick(nearest);
+  function pick(index) {
+    active = index;
     loop.redraw();
+  }
+
+  function planetUnder(event) {
+    const box = front.canvas.getBoundingClientRect();
+    const reach = planetsNow().map(({ job, x, y, scale }) =>
+      Math.hypot(event.clientX - box.left - x, event.clientY - box.top - y) - job.size * scale);
+    const nearest = reach.indexOf(Math.min(...reach));
+    return reach[nearest] < CLICK_ROOM ? nearest : -1;
+  }
+
+  front.canvas.addEventListener('click', (event) => {
+    const index = planetUnder(event);
+    if (index === -1) return;
+    pick(index);
+    onPick(index);
   });
+  front.canvas.addEventListener('mousemove', (event) => {
+    hovered = planetUnder(event);
+    front.canvas.style.cursor = hovered === -1 ? '' : 'pointer';
+  });
+  front.canvas.addEventListener('mouseleave', () => { hovered = -1; });
+
+  return { pick };
 }
