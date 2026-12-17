@@ -6,13 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kyle Chong | Project Daedalus</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="dark">
-    <div id="progress-bar"></div>
     <canvas id="particles"></canvas>
 
 <!-- Navigation -->
@@ -25,6 +26,7 @@
         <li><a href="#contact">Contact</a></li>
     </ul>
     <button id="theme-toggle">Light</button>
+    <div id="progress-bar"></div>
 </nav>
 
  <!-- Hero Section -->
@@ -33,14 +35,14 @@
     <div class="hero-text">
       <p class="hero-greeting">Hi, I'm</p>
       <h1 class="hero-name">Kyle Chong.</h1>
-      <h2 class="hero-tagline" id="typed-text"></h2>
+      <h2 class="hero-tagline" id="typed-text">Sciencing a brighter future through data.</h2>
       <p class="hero-description">
         Data Analyst. Aspiring Quant.
         Building Algorithms and Learning in Real-Time.
       </p>
     </div>
     <div class="hero-image">
-      <img src="Photos/profile.jpg" alt="Kyle Chong">
+      <img src="Photos/profile.jpg" alt="Kyle Chong" width="800" height="600">
     </div>
   </div>
 </section>
@@ -106,20 +108,69 @@
     <div class="solar-system-container">
         <canvas id="solarCanvas"></canvas>
     </div>
-    <div class="experience-card" id="exp-card">
-        <p class="exp-company" id="exp-company">mSix&Partners</p>
-        <p class="exp-type" id="exp-type">Internship</p>
-        <h3 class="exp-role" id="exp-role">Data Strategist</h3>
-        <p class="exp-date" id="exp-date">Oct 2021 — Jan 2022</p>
-        <p class="exp-description" id="exp-desc">
-            Rolled out DuitNow QR cashless payments nationwide for PayNet — which involved 
-            analysing post-COVID adoption across 100+ merchants and pretending I wasn't 
-            terrified of presenting to blue-chip clients like Celcom and Maybank. 
-            Also built a virtual showroom web app for Sime Darby Properties. 
-            My first time building something that actual humans used, which was both 
-            exciting and mildly concerning.
-        </p>
-    </div>
+
+    <!-- One block per job, oldest first. Each becomes a planet, from the inner ring outwards.
+         --job: colour (r, g, b)   data-size: planet size   data-angle: where it starts
+         data-moon: the moon's distance and speed (leave out for no moon) -->
+    <ol id="jobs" class="jobs">
+        <li class="job" style="--job: 205, 214, 244" data-size="8" data-angle="0.8">
+            <p class="exp-company">mSix&amp;Partners</p>
+            <p class="exp-type">Internship</p>
+            <h3 class="exp-role">Data Strategist</h3>
+            <p class="exp-date">Oct 2021 — Jan 2022</p>
+            <p class="exp-description">
+                Rolled out DuitNow QR cashless payments nationwide for PayNet — which involved
+                analysing post-COVID adoption across 100+ merchants and pretending I wasn't
+                terrified of presenting to blue-chip clients like Celcom and Maybank. Also built a
+                virtual showroom web app for Sime Darby Properties. My first time building something
+                that actual humans used, which was both exciting and mildly concerning.
+            </p>
+        </li>
+
+        <li class="job" style="--job: 0, 172, 188" data-size="9" data-angle="3.5">
+            <p class="exp-company">MISHU</p>
+            <p class="exp-type">Internship</p>
+            <h3 class="exp-role">Data Analyst</h3>
+            <p class="exp-date">Jan 2023 — Apr 2023</p>
+            <p class="exp-description">
+                Drove a 20% bump in web traffic and 30% improvement in client retention through
+                data-driven marketing strategies using HubSpot and PowerBI. Built dashboards that
+                turned messy CRM data into something leadership could actually read. My first role
+                where the numbers I pulled on a Tuesday directly changed what the business did on a
+                Wednesday.
+            </p>
+        </li>
+
+        <li class="job" style="--job: 0, 171, 160" data-size="14" data-angle="1.9" data-moon="24 0.015">
+            <p class="exp-company">PETRONAS</p>
+            <p class="exp-type">PROTEGE-GEES Programme</p>
+            <h3 class="exp-role">Junior Executive</h3>
+            <p class="exp-date">Jul 2024 — Dec 2024</p>
+            <p class="exp-description">
+                Audited 50+ Data &amp; AI initiatives for governance compliance, which is corporate
+                speak for 'made sure nobody's AI project was secretly going off the rails.' Built a
+                custom Access database to centralise oversight, and deployed a company-wide
+                PowerApps dashboard that gave 8 stakeholders real-time project visibility. Achieved
+                100% compliance with internal standards — which sounds boring until you realise what
+                happens when you don't.
+            </p>
+        </li>
+
+        <li class="job" style="--job: 0, 91, 171" data-size="17" data-angle="5.2" data-moon="28 0.012">
+            <p class="exp-company">United Overseas Bank</p>
+            <p class="exp-type">FSTEP Trainee</p>
+            <h3 class="exp-role">Business Analyst</h3>
+            <p class="exp-date">Jan 2025 — Jan 2026</p>
+            <p class="exp-description">
+                Built Python automation frameworks for treasury transactions worth more than I'll
+                ever see in my bank account — we're talking RM 100 million+ deals. Cut manual
+                processing time by 50% and reduced operational risk in the process. Also engineered
+                custom Murex tracking modules for Global Markets data reconciliation. The role where
+                I learned that in banking, 'move fast and break things' is not a philosophy anyone
+                appreciates.
+            </p>
+        </li>
+    </ol>
     <p class="exp-hint">Click a planet to navigate</p>
 </section>
 
@@ -210,7 +261,7 @@
 </footer>
 
 <button id="back-to-top">↑</button>
-<script src="script.js"></script>
+<script type="module" src="js/main.js"></script>
 
 </body>
 </html>
