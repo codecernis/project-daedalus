@@ -1,6 +1,6 @@
 // The jobs as planets around the sun, with a spaceship that flies to whichever
 // one is picked. Scrolling takes it from the opening to the Flight Log.
-// Far planets are drawn behind the name, near ones in front.
+// Far planets are drawn behind the sun, near ones in front.
 import { animate, prefersReducedMotion } from './loop.js';
 import { planetPosition, systemFor } from './orbits.js';
 
@@ -17,9 +17,9 @@ export function startSolarSystem(jobs, first, onPick) {
   const stage = front.canvas.parentElement;
   const trip = stage.parentElement;
   const hero = trip.parentElement;
-  const [intro, log, sun, firstName, lastName] = ['intro', 'flight-log', 'sun', 'name-first', 'name-last'].map($);
+  const [intro, log, sun] = ['intro', 'flight-log', 'sun'].map($);
 
-  let screen, names, theme, system, applied;
+  let screen, theme, system, applied;
   let time = 0;
   let active = first;
   let hovered = -1;
@@ -42,11 +42,6 @@ export function startSolarSystem(jobs, first, onPick) {
       ctx.setTransform(density, 0, 0, density, 0, 0);
     }
 
-    const opening = systemFor(screen, 0);
-    const area = screen.openFloor - top;
-    const size = opening.upright ? Math.min(width * 0.19, area * 0.125) : Math.min(width * 0.092, area * 0.24);
-    firstName.style.fontSize = lastName.style.fontSize = `${size}px`;
-    names = { size, first: firstName.offsetWidth, last: lastName.offsetWidth };
     ship = null;
     applied = null;
   }
@@ -66,36 +61,18 @@ export function startSolarSystem(jobs, first, onPick) {
   // 0 at the top of the page, 1 at the end of the flight. With reduced motion
   // it's one or the other, so nothing moves along with the scrolling.
   function progress() {
-    const flown = clamp(window.scrollY / (trip.offsetHeight - screen.height));
+    const distance = trip.offsetHeight - screen.height;
+    const flown = distance > 0 ? clamp(window.scrollY / distance) : 0;
     return prefersReducedMotion() ? Number(flown > 0.5) : flown;
   }
 
-  // ---- The name and the sun --------------------------------------------------
-
-  function place(element, x, y, opacity = 1) {
-    element.style.transform = `translate(${x}px, ${y}px)`;
-    element.style.opacity = opacity;
-  }
-
+  // Puts the sun in place and fades the words out as the flight begins.
   function arrange(flown) {
     if (applied === flown) return;
     applied = flown;
-    const { centerX: x, centerY: y, sun: r, ease, upright } = system;
-    const { size } = names;
-    const opacity = clamp(1 - ease * 1.7);
-
-    sun.style.width = sun.style.height = `${r * 2}px`;
-    place(sun, x - r, y - r);
-
-    if (upright) {
-      place(firstName, x - names.first / 2, y - r - size * 1.35 - ease * 90, opacity);
-      place(lastName, x - names.last / 2, y + r + size * 0.35 + ease * 90, opacity);
-    } else {
-      const gap = r + screen.width * 0.03;
-      const drift = ease * screen.width * 0.3;
-      place(firstName, x - gap - names.first - drift, y - size / 2, opacity);
-      place(lastName, x + gap + drift, y - size / 2, opacity);
-    }
+    const { centerX, centerY, sun: radius } = system;
+    sun.style.width = sun.style.height = `${radius * 2}px`;
+    sun.style.transform = `translate(${centerX - radius}px, ${centerY - radius}px)`;
     intro.style.opacity = clamp(1 - flown * 3.2);
   }
 
@@ -156,18 +133,13 @@ export function startSolarSystem(jobs, first, onPick) {
 
   }
 
-  // Planet names keep out of the way of the big letters, and come back on the way in.
-  // They're always drawn in front, so the sun can't cover them.
+  // Names are always drawn in front, so the sun can't cover them.
   function drawLabel({ job, index, x, y, scale }) {
-    const ctx = front;
-    const clearOfName = system.upright ? 0 : clamp((Math.abs(y - system.centerY) - names.size * 0.45) / 30);
-    ctx.globalAlpha = Math.max(clearOfName, clamp((system.ease - 0.4) / 0.4), index === hovered ? 1 : 0);
-    ctx.font = '11px JetBrains Mono';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = theme.names[index];
-    const half = ctx.measureText(job.name).width / 2 + 4;
-    ctx.fillText(job.name, clamp(x, half, screen.width - half), y + job.size * scale + 17);
-    ctx.globalAlpha = 1;
+    front.font = '11px JetBrains Mono';
+    front.textAlign = 'center';
+    front.fillStyle = theme.names[index];
+    const half = front.measureText(job.name).width / 2 + 4;
+    front.fillText(job.name, clamp(x, half, screen.width - half), y + job.size * scale + 17);
   }
 
   // Flies to the picked planet, then circles it.
@@ -210,6 +182,7 @@ export function startSolarSystem(jobs, first, onPick) {
   const planetsNow = () => jobs.map((job, index) => ({ job, index, ...planetPosition(job, time, system) }));
 
   function draw(delta) {
+    if (!screen.width || !screen.height) return; // nothing to draw on, such as a hidden frame
     time += delta;
     const flown = progress();
     system = systemFor(screen, flown);
@@ -264,6 +237,10 @@ export function startSolarSystem(jobs, first, onPick) {
     if (index === -1) return;
     pick(index);
     onPick(index);
+    // From the opening the job is still off screen, so go to it.
+    if (progress() < 0.97) {
+      $('experience').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
   });
   front.canvas.addEventListener('mousemove', (event) => {
     hovered = planetUnder(event);

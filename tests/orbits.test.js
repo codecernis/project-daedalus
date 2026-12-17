@@ -6,14 +6,14 @@ const JOBS = [8, 9, 14, 17, 18].map((size, i) => ({ size, moon: [0, 0, 24, 28, 2
 
 // Screen sizes, with what sits above and below the rings on each.
 const SCREENS = [
-  { name: 'desktop', width: 1280, top: 76, openFloor: 660, logFloor: 450 },
-  { name: 'wide', width: 1920, top: 76, openFloor: 940, logFloor: 730 },
-  { name: 'tablet', width: 768, top: 76, openFloor: 884, logFloor: 660 },
-  { name: 'phone', width: 375, top: 92, openFloor: 672, logFloor: 400 },
-  { name: 'short phone', width: 375, top: 92, openFloor: 527, logFloor: 352 },
-  { name: 'small phone', width: 320, top: 92, openFloor: 428, logFloor: 352 },
-  { name: 'big phone', width: 430, top: 92, openFloor: 792, logFloor: 540 },
-  { name: 'phone on its side', width: 740, top: 76, openFloor: 330, logFloor: 336 },
+  { name: 'desktop', width: 1280, top: 76, openFloor: 600, logFloor: 450 },
+  { name: 'wide', width: 1920, top: 76, openFloor: 880, logFloor: 730 },
+  { name: 'tablet', width: 768, top: 76, openFloor: 824, logFloor: 660 },
+  { name: 'phone', width: 375, top: 92, openFloor: 620, logFloor: 400 },
+  { name: 'short phone', width: 375, top: 92, openFloor: 475, logFloor: 352 },
+  { name: 'small phone', width: 320, top: 92, openFloor: 376, logFloor: 352 },
+  { name: 'big phone', width: 430, top: 92, openFloor: 740, logFloor: 540 },
+  { name: 'phone on its side', width: 740, top: 76, openFloor: 250, logFloor: 336 },
 ];
 
 test('jobs are spread evenly from the inner ring to the outer one', () => {
@@ -61,6 +61,20 @@ for (const screen of SCREENS) {
     });
   });
 }
+
+test('a window with almost no room still gets sizes that can be drawn', () => {
+  for (const width of [0, 40, 200, 1280]) {
+    for (const floor of [-200, 0, 76, 90, 150]) {
+      for (const progress of [0, 0.5, 1]) {
+        const system = systemFor({ width, top: 76, openFloor: floor, logFloor: floor }, progress);
+        for (const { ring } of JOBS) {
+          const sizes = [system.sun, system.size, system.radiusX(ring), system.radiusY(ring)];
+          assert.ok(sizes.every((size) => Number.isFinite(size) && size > 0), `${width} ${floor}: ${sizes}`);
+        }
+      }
+    }
+  }
+});
 
 test('the sun stays the biggest thing in the sky', () => {
   for (const screen of SCREENS) {

@@ -60,3 +60,18 @@ On short phones the longest job needs a little more scrolling, because it can't 
 
 - [ ] A real phone, real touch, Safari and Firefox.
 - [ ] Smoothness on a slower device.
+
+# Proof: opening adjustments
+
+Checked on 2026-12-17 on the branch `feat/opening-tweaks`, in Chrome 156, with caching off.
+
+- [x] Picking a planet on the opening goes to the Flight Log with that job showing, at six screen sizes and with reduced motion.
+- [x] The picked job slides in and flares in its colour. Looked at part-way through.
+- [x] The name, sun, planet names and tagline don't overlap at those six sizes.
+- [x] The photo is square, upright and has no location or device details.
+- [x] A 900 x 230 window draws without errors, and recovers when it grows. This crash was on the live site too.
+- [x] With no photo, the plain sun still works.
+
+## Not shown
+
+- [ ] A real phone, real touch, Safari and Firefox.

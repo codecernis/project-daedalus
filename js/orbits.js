@@ -22,7 +22,7 @@ export function ringFor(index, count) {
 export function systemFor({ width, top, openFloor, logFloor }, progress) {
   const ease = progress * progress * (3 - 2 * progress);
   const floor = mix(openFloor, logFloor, ease);
-  const area = floor - top;
+  const area = Math.max(floor - top, 40); // a tiny window still needs sizes that can be drawn
   const upright = width < 700 && openFloor > width;
   const tilt = upright ? 0 : TILT;
   const size = Math.min(upright ? 0.85 : 1.25, area / 270); // smaller planets when there's little height
@@ -33,18 +33,18 @@ export function systemFor({ width, top, openFloor, logFloor }, progress) {
   const lowest = floor - radius - 20;
   const beside = MOON_REACH * size * NEAR + 4;
 
-  const outerX = Math.min(width / 2 - beside, upright ? Infinity : width * 0.44);
-  const half = (lowest - highest) / 2;
-  const outerY = Math.min(
+  const outerX = Math.max(20, Math.min(width / 2 - beside, upright ? Infinity : width * 0.44));
+  const half = Math.max(0, lowest - highest) / 2;
+  const outerY = Math.max(10, Math.min(
     Math.sqrt(Math.max(0, half ** 2 - (outerX * Math.sin(tilt)) ** 2)) / Math.cos(tilt),
     outerX * (upright ? 1.6 : 0.62),
-  );
+  ));
 
   // The sun gives way if the innermost planet wouldn't clear it.
   const inner = 8 * size * NEAR + 3;
   const wanted = upright
-    ? Math.min(width * mix(0.18, 0.13, ease), area * 0.17)
-    : Math.min(width * mix(0.09, 0.07, ease), area * mix(0.2, 0.17, ease));
+    ? Math.min(width * mix(0.2, 0.13, ease), area * mix(0.2, 0.17, ease))
+    : Math.min(width * mix(0.1, 0.07, ease), area * mix(0.23, 0.17, ease));
   const sun = Math.max(8, Math.min(wanted, outerY * 0.85 - inner));
   const innerX = Math.min(sun * (upright ? 1.3 : 1.7) + inner, outerX * 0.85);
   const innerY = Math.min(sun + inner + 8, outerY * 0.85);
