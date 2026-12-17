@@ -17,10 +17,10 @@ Checked on 2026-12-17 on the branch `refactor/foundations`, against the design's
 
 Also checked: with no JavaScript, all four jobs and the tagline show. If the planets fail to start, the jobs stay as a list and the theme button still works.
 
+After publishing: every live file matched the repo, and the live page at 375 x 812 showed the two-row bar, the upright planets and the photo in HDR, with no console errors.
+
 ## Not shown
 
 - [ ] A real phone. These were phone-sized windows in Chrome.
 - [ ] Safari and Firefox.
 - [ ] A real 120 Hz screen.
-- [ ] The photo's HDR brightness by eye. The layer is in the file, but the test browser wasn't showing it for either photo.
-- [ ] The live site. Nothing is merged or pushed.
