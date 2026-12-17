@@ -13,11 +13,20 @@ test('the page weighs under 250 KB', () => {
 });
 
 test('the photo carries no location or phone details', () => {
-  const jpeg = read('Photos/profile.jpg');
-  for (let at = 2; jpeg[at] === 0xff && jpeg[at + 1] !== 0xda; at += 2 + jpeg.readUInt16BE(at + 2)) {
-    assert.notEqual(jpeg[at + 1], 0xe1, 'EXIF or XMP segment found');
+  const text = read('Photos/profile.jpg').toString('latin1');
+  assert.doesNotMatch(text, /samsung|galaxy|S926B|GPS/i);
+  // An EXIF block may exist, but only without its GPS table (tag 0x8825).
+  for (let at = text.indexOf('Exif\0\0'); at !== -1; at = text.indexOf('Exif\0\0', at + 1)) {
+    const exif = text.slice(at, at + 2000);
+    assert.equal(exif.includes('\x88\x25\0\x04') || exif.includes('\x25\x88\x04\0'), false);
   }
-  assert.equal(jpeg.includes('samsung'), false);
+});
+
+test('the photo is stored upright and keeps its HDR layer', () => {
+  const jpeg = read('Photos/profile.jpg');
+  const frame = jpeg.findIndex((byte, i) => byte === 0xff && (jpeg[i + 1] === 0xc0 || jpeg[i + 1] === 0xc2));
+  assert.deepEqual([jpeg.readUInt16BE(frame + 7), jpeg.readUInt16BE(frame + 5)], [600, 800]);
+  assert.ok(jpeg.includes('urn:iso:std:iso:ts:21496:-1') || jpeg.includes('hdrgm'));
 });
 
 test('colours are written only in the theme variables', () => {

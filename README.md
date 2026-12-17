@@ -59,11 +59,17 @@ I name my projects after Greek mythology. Project Argus is my trading algorithm.
 project-daedalus/
 ├── index.html      ← the skeleton
 ├── styles.css      ← the skin (dark and light variants)
-├── script.js       ← the muscles (all the interactive stuff)
+├── js/             ← the muscles (one file per interactive thing)
+├── tests/          ← the paranoia (node --test)
+├── docs/           ← the plans
 ├── Photos/
 │   └── profile.jpg ← the face
 └── README.md       ← you are here
 ```
+
+To preview it, run `python3 -m http.server` in this folder and open `http://localhost:8000`. Double-clicking `index.html` only shows the skeleton.
+
+To add a job, copy a `<li class="job">` block in `index.html`. It gets its own planet.
 
 ## What I Learned
 

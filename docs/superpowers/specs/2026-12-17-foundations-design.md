@@ -1,6 +1,6 @@
 # Foundations: modular and lighter
 
-Status: approved by Kyle on 2026-12-17.
+Status: approved by Kyle on 2026-12-17, and built. Evidence is in [PROOF.md](../../../PROOF.md).
 
 ## Why
 
