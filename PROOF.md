@@ -1,0 +1,26 @@
+# Proof: foundations
+
+Checked on 2026-12-17 on the branch `refactor/foundations`, against the design's "Done when" list. "Compared" means the old and new pages were loaded side by side in Chrome 156 and measured by script.
+
+- [x] **Looks the same.** At 1280 x 800, all 72 pieces of text have the same position, size, font and colour in dark and light, except the logo and greeting, whose colour typo was fixed. At 375 x 812, the differences are the two-row bar and the wider experience section, which makes the page 73 px shorter.
+- [x] **Same words.** Every piece of text on the old page is on the new one. The four jobs were copied out of the old script by code.
+- [x] **Under 250 KB.** 221,604 bytes, from about 7.6 MB. The web font is extra, as before.
+- [x] **A job added only in the HTML works.** A fifth block got its own ring, planet and card. It was on a test page, not in the repo.
+- [x] **Planets stay on screen.** Tests cover a full orbit at eight canvas widths from 280 to 850 px.
+- [x] **The phone bar fits.** At 320, 375 and 430 px, scrolled and not: everything on screen, nothing touching. Also at 481 and 768.
+- [x] **No wasted drawing.** The solar system drew 0 frames off screen in the browser. Hidden tabs are covered by a test with a stand-in browser.
+- [x] **Same speed at 60 and 120 Hz.** Covered by a test.
+- [x] **Colours in one place.** Covered by a test.
+- [x] **No location or phone details in the photo.** Covered by a test, and macOS finds none.
+- [x] **Everything still works.** Each planet, quick clicks between planets, the theme button, back to top and `hello`, with no console errors.
+- [x] **Reduced motion.** Nothing drew by itself, no confetti, and all four planets could be picked. The setting was simulated.
+
+Also checked: with no JavaScript, all four jobs and the tagline show. If the planets fail to start, the jobs stay as a list and the theme button still works.
+
+## Not shown
+
+- [ ] A real phone. These were phone-sized windows in Chrome.
+- [ ] Safari and Firefox.
+- [ ] A real 120 Hz screen.
+- [ ] The photo's HDR brightness by eye. The layer is in the file, but the test browser wasn't showing it for either photo.
+- [ ] The live site. Nothing is merged or pushed.

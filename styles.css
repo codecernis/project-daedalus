@@ -567,6 +567,7 @@ section, footer {
 
 /* Mobile */
 @media (max-width: 768px) {
+  html { scroll-padding-top: 24px; } /* keeps section titles clear of the bar */
   #navbar { padding: 16px 20px; }
   .nav-links { gap: 16px; }
   .nav-links a { font-size: 0.75rem; }
