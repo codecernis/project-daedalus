@@ -23,7 +23,7 @@ export function ringFor(index, count) {
 }
 
 // Where the sun sits and how far the rings reach. Narrow canvases turn the rings
-// upright, and anything too wide is squeezed until it fits.
+// upright, and anything too big is squeezed until it fits.
 export function viewFor(width, height) {
   const side = Math.min(width, height);
   const centerX = width * 0.5;
@@ -33,7 +33,7 @@ export function viewFor(width, height) {
 
   const scaleX = Math.min(1, (centerX - SIDE_ROOM) / (OUTER[across] * side));
   const roomY = Math.min(centerY - TOP_ROOM, height - centerY - BOTTOM_ROOM);
-  const scaleY = upright ? Math.min(1, roomY / (OUTER[down] * side)) : 1;
+  const scaleY = Math.min(1, roomY / (OUTER[down] * side));
 
   return {
     centerX,

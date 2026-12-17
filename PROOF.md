@@ -24,3 +24,19 @@ After publishing: every live file matched the repo, and the live page at 375 x 8
 - [ ] A real phone. These were phone-sized windows in Chrome.
 - [ ] Safari and Firefox.
 - [ ] A real 120 Hz screen.
+
+# Proof: content
+
+Checked on 2026-12-17 on the branch `feat/content`, in Chrome 156 at 1280 x 800 and 375 x 812.
+
+- [x] The flight log opens on Averis, and all five planets can be picked.
+- [x] Argus and Asteria link to their public repos. Covered by a test.
+- [x] On phones, the 1 MB demo isn't downloaded until it's near. Desktop Chrome fetches it early, after the rest of the page.
+- [x] With reduced motion on, a still picture replaces the demo. Covered by a test of the HTML only.
+- [x] Every light mode text colour has a contrast of at least 3 to 1. Job names were judged by eye.
+- [x] No sideways scrolling on phones, and no console errors.
+
+## Not shown
+
+- [ ] The Argus results. They come from its README and weren't run again.
+- [ ] Safari, Firefox and a real phone.

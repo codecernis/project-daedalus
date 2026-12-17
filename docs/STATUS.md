@@ -6,11 +6,15 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md).
 
 The rebuilt foundations are live from `main` at <https://codecernis.github.io/project-daedalus/>: small modules, jobs in the HTML, a 222 KB page. Pushing `main` publishes the site.
 
+New content is ready on the branch `feat/content`, not merged or pushed: Averis, Asteria, project links, new wording, and light mode that can be read.
+
 ## Open
 
 - Kyle: look at it on a real phone. Safari and Firefox are unchecked too.
-- Next: update the information. UOB ends in January 2026 with nothing after it, Asteria is missing, and no project card has a link.
-- Faults that were there before and were left alone: in light mode, the mSix&Partners name, the "Data" label and the spaceship are nearly invisible.
+- Kyle: read the new wording on `feat/content`, then say whether to merge and push.
+- Kyle: what is Averis's brand colour? Its website didn't answer, so the planet is green from the site's own palette.
+- Virtual Air and MAMAPRENEUR have no link, because no public one was found.
+- In dark mode, the planet hint and job type are still faint.
 - The old photo, with its GPS location, stays in the public git history.
 
 ## Decisions
@@ -23,6 +27,12 @@ The rebuilt foundations are live from `main` at <https://codecernis.github.io/pr
 | 2026-12-17 | README wording stays | Kyle's call |
 | 2026-12-17 | The experience section gets the same narrow side margins on phones as the others | Gives the planets room |
 | 2026-12-17 | The photo keeps its HDR layer, at 176 KB instead of 91 KB | It should look the same on HDR screens |
+| 2026-12-17 | Averis is described in general terms only | Kyle's call |
+| 2026-12-17 | No stated end goal; quant is no longer the long game | Kyle's call |
+| 2026-12-17 | The skills list stays as it was | Kyle's call |
+| 2026-12-17 | Commits carry no AI credit | Kyle's call. Six public commits were rewritten to match |
+| 2026-12-17 | Asteria gets a full-width card with its demo | Beside the other cards it left a big gap |
+| 2026-12-17 | Job names keep their brand hue but change brightness with the theme | mSix was invisible in light mode, and UOB was dim in dark |
 | 2026-12-17 | Clicking between two planets picks the nearer one | They sit closer together on phones |
 
 ## Timeline
@@ -32,3 +42,5 @@ The rebuilt foundations are live from `main` at <https://codecernis.github.io/pr
 | 2026-12-17 | Cloned to this Mac, reviewed, foundations designed and approved |
 | 2026-12-17 | Foundations built and checked on `refactor/foundations` |
 | 2026-12-17 | Merged to `main` and pushed on Kyle's word. The live files match the repo |
+| 2026-12-17 | History rewritten to remove AI credit lines, and pushed. The old history is in `~/developer/project/daedalus-before-credit-removal-2026-12-17.bundle`; don't upload it, and delete it when it's no longer wanted |
+| 2026-12-17 | New content built and checked on `feat/content` |
