@@ -4,12 +4,11 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md).
 
 ## Now
 
-The foundations are rebuilt on the branch `refactor/foundations`: small modules, jobs in the HTML, a 222 KB page. It is not merged or pushed, so the live site at <https://codecernis.github.io/project-daedalus/> is still the old one.
+The rebuilt foundations are live from `main` at <https://codecernis.github.io/project-daedalus/>: small modules, jobs in the HTML, a 222 KB page. Pushing `main` publishes the site.
 
 ## Open
 
-- Kyle: preview the branch, then say whether to merge and push. Pushing `main` publishes it.
-- Kyle: after that, look at it on a real phone.
+- Kyle: look at it on a real phone. Safari and Firefox are unchecked too.
 - Next: update the information. UOB ends in January 2026 with nothing after it, Asteria is missing, and no project card has a link.
 - Faults that were there before and were left alone: in light mode, the mSix&Partners name, the "Data" label and the spaceship are nearly invisible.
 - The old photo, with its GPS location, stays in the public git history.
@@ -32,3 +31,4 @@ The foundations are rebuilt on the branch `refactor/foundations`: small modules,
 | --- | --- |
 | 2026-12-17 | Cloned to this Mac, reviewed, foundations designed and approved |
 | 2026-12-17 | Foundations built and checked on `refactor/foundations` |
+| 2026-12-17 | Merged to `main` and pushed on Kyle's word. The live files match the repo |
