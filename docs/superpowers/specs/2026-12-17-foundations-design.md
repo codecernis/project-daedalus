@@ -79,13 +79,19 @@ The 43 dark and 43 light rules become one set of variables per theme. The canvas
 
 On a narrow screen the orbits turn upright, so the long side runs down the page instead of off its edges. Every planet stays in view all the way round, and planet names are kept inside the edges.
 
+### Top bar on phones
+
+Today everything sits on one row that doesn't fit. At 375 pixels wide the theme button runs 6 pixels off the right edge, and 30 once the page is scrolled, because the scrolled style brings back the desktop side padding (40 pixels). At 320 pixels wide and scrolled, the button is off the screen entirely.
+
+Below 480 pixels the bar becomes two rows: logo and theme button on top, the four links spread evenly underneath. No hidden menu, so every link stays one tap away. Side padding stays the same when scrolled. Jumping to a section leaves its title clear of the bar.
+
 ### Photo
 
 Resized to 800 pixels on its long side (a trial came out at 92 KB). Location and phone details are removed. The original stays in git history.
 
 ## What will look or feel different
 
-1. Phones: the orbits are upright.
+1. Phones: the orbits are upright, and the top bar has two rows.
 2. High-refresh screens: animations run at their intended speed, not faster.
 3. "Reduce motion" is respected.
 4. Opening `index.html` by double-clicking shows the content without the interactive parts. To preview: `python3 -m http.server`, then open `http://localhost:8000`.
@@ -99,7 +105,7 @@ Resized to 800 pixels on its long side (a trial came out at 92 KB). Location and
 
 Function names, attribute names, the exact width where the orbits turn, and how the tests are laid out.
 
-The README's project structure section is updated. Its "Every line was written by hand" claim is Kyle's to keep, change or drop.
+The README's project structure section is updated. The rest of its wording stays, on Kyle's word.
 
 ## Done when
 
@@ -108,6 +114,7 @@ The README's project structure section is updated. Its "Every line was written b
 - [ ] HTML, CSS, JavaScript and photo together are under 250 KB (today: about 7.6 MB).
 - [ ] A test job added only in the HTML gets a working planet, then is removed.
 - [ ] At 375 pixels wide, tests show every planet inside the canvas for a full orbit.
+- [ ] At 320, 375 and 430 pixels wide, scrolled and not, the logo, all four links and the theme button are fully on screen and don't touch.
 - [ ] The solar system draws nothing while off screen, and both animations draw nothing while the tab is hidden.
 - [ ] A simulated 60 Hz and 120 Hz second move the planets the same distance.
 - [ ] Theme colours are written only in the variables at the top of `styles.css`.
