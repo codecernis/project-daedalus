@@ -1,4 +1,4 @@
-// Fades each section in the first time it scrolls into view.
+// Fades each section in the first time it scrolls into view. The opening has its own entrance.
 export function startReveal() {
   const observer = new IntersectionObserver((entries) => {
     for (const { isIntersecting, target } of entries) {
@@ -8,7 +8,7 @@ export function startReveal() {
     }
   }, { threshold: 0.15 });
 
-  document.querySelectorAll('section').forEach((section) => {
+  document.querySelectorAll('section:not(#hero)').forEach((section) => {
     section.classList.add('reveal');
     observer.observe(section);
   });

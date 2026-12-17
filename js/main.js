@@ -1,6 +1,6 @@
 import { startNav } from './nav.js';
 import { startTypewriter } from './typewriter.js';
-import { startParticles } from './particles.js';
+import { startStars } from './stars.js';
 import { startReveal } from './reveal.js';
 import { startProjectCards } from './effects.js';
 import { startExperience } from './experience.js';
@@ -10,7 +10,7 @@ import { startConfetti } from './confetti.js';
 const features = [
   startNav,
   startTypewriter,
-  startParticles,
+  startStars,
   startReveal,
   startProjectCards,
   startExperience,

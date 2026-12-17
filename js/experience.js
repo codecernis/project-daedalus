@@ -23,9 +23,15 @@ export function startExperience() {
   const list = document.getElementById('jobs');
   const cards = [...list.querySelectorAll('.job')];
   const newest = cards.length - 1;
+  const older = document.getElementById('older-job');
+  const newer = document.getElementById('newer-job');
+  let current = newest;
   let fading;
 
   function show(picked) {
+    current = picked;
+    older.disabled = picked === 0;
+    newer.disabled = picked === newest;
     cards.forEach((card) => card.classList.remove('visible'));
     clearTimeout(fading);
     fading = setTimeout(() => {
@@ -35,10 +41,26 @@ export function startExperience() {
     }, FADE_MS);
   }
 
-  startSolarSystem(cards.map(readJob), newest, show);
-
+  // The jobs go into one spot first, so the space they need can be measured.
   list.classList.add('interactive');
+  let system;
+  try {
+    system = startSolarSystem(cards.map(readJob), newest, show);
+  } catch (error) {
+    list.classList.remove('interactive');
+    document.documentElement.classList.remove('js'); // back to the plain page
+    throw error;
+  }
+
   cards[newest].classList.add('current', 'visible');
+  newer.disabled = true;
+
+  function step(by) {
+    show(current + by);
+    system.pick(current);
+  }
+  older.addEventListener('click', () => step(-1));
+  newer.addEventListener('click', () => step(1));
 
   cards.forEach((card) => {
     const role = card.querySelector('.exp-role');

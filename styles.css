@@ -5,19 +5,22 @@ body.dark {
   --border: #45475a;
   --text: #cdd6f4;
   --text-soft: #a6adc8;
-  --text-muted: #7f849c;
-  --text-faint: #585b70;
-  --text-hint: #585b70;
+  --text-muted: #8f94ae;
+  --text-faint: #8489a3;
+  --text-hint: #8489a3;
   --accent: #cba6f7;
   --accent-rgb: 203, 166, 247;
   --on-accent: #11111b;
   --nav-bg: rgba(30, 30, 46, 0.8);
   --shadow: rgba(0, 0, 0, 0.3);
   --name-lightness: 0.78; /* job names keep their hue, at a readable brightness */
-  --sun-name: #f9e2af;
+  --sun-rgb: 250, 179, 135;
+  --sun-light: #f9e2af;
+  --sun-mid: #fab387;
+  --sun-dark: #e8834a;
+  --ring-rgb: 166, 173, 200;
   --ship: #cdd6f4;
   --star-rgb: 205, 214, 244;
-  --planet-edge: transparent;
 }
 
 body.light {
@@ -35,10 +38,13 @@ body.light {
   --nav-bg: rgba(239, 241, 245, 0.8);
   --shadow: rgba(0, 0, 0, 0.3);
   --name-lightness: 0.46; /* job names keep their hue, at a readable brightness */
-  --sun-name: #a35200;
+  --sun-rgb: 254, 140, 60;
+  --sun-light: #f9e2af;
+  --sun-mid: #fab387;
+  --sun-dark: #e8834a;
+  --ring-rgb: 92, 95, 119;
   --ship: #4c4f69;
   --star-rgb: 108, 111, 133;
-  --planet-edge: rgba(76, 79, 105, 0.35);
 }
 
 
@@ -51,6 +57,11 @@ body.light {
 
 
 /* Base */
+html {
+  --bar-room: 0px;
+  scroll-padding-top: var(--bar-room);
+}
+
 body {
   font-family: "JetBrains Mono", monospace;
   scrollbar-width: none;
@@ -127,8 +138,9 @@ strong {
 }
 
 
-/* Theme Toggle */
-#theme-toggle {
+/* Buttons */
+#theme-toggle,
+.job-steps button {
   background: none;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -140,85 +152,169 @@ strong {
   transition: all 0.3s ease;
 }
 
-#theme-toggle:hover {
+#theme-toggle:hover,
+.job-steps button:not(:disabled):hover {
   border-color: var(--accent);
 }
 
+.job-steps button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 
-/* Hero */
+
+/* Opening: plain by default, for when the script doesn't run */
 #hero {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  padding: 0 40px;
-  padding-top: 80px;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.hero-text {
-  flex: 1;
-  max-width: 600px;
-}
-
-.hero-image {
-  position: absolute;
-  right: 40px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.hero-image img {
-  width: 280px;
-  height: 280px;
-  border: 3px solid var(--border);
-  border-radius: 50%;
-  object-fit: cover;
-  transition: border-color 0.3s ease;
-}
-
-.hero-image img:hover {
-  border-color: var(--accent);
-}
-
-.hero-greeting {
-  font-size: 1rem;
-  margin-bottom: 16px;
-  color: var(--accent);
+  padding: 100px 20px 40px;
+  text-align: center;
 }
 
 .hero-name {
   font-size: 4rem;
   font-weight: 700;
-  margin-bottom: 12px;
+  line-height: 1;
+  letter-spacing: -0.05em;
   color: var(--text);
 }
 
+#sun {
+  width: 140px;
+  height: 140px;
+  margin: 32px auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, var(--sun-light), var(--sun-mid) 45%, var(--sun-dark));
+}
+
+#sun img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .hero-tagline {
-  font-size: 2rem;
-  font-weight: 700;
-  margin-bottom: 24px;
-  min-height: 2.5rem;
-  color: var(--text-soft);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.hero-tagline .untyped {
+  visibility: hidden;
 }
 
 .hero-description {
-  font-size: 1rem;
   max-width: 540px;
-  color: var(--text-muted);
+  margin: 6px auto 0;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.fly-hint {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.flight-log {
+  width: min(720px, 100%);
+  margin: 48px auto 0;
+}
+
+.flight-log .section-title {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.job-steps,
+html:not(.js) .stage canvas,
+html:not(.js) .fly-hint {
+  display: none;
 }
 
 
-/* Neural Network Background */
-#particles {
+/* Opening, with the script: the stage holds still while the page scrolls past it */
+.js #hero {
+  padding: 0;
+}
+
+.js .trip {
+  height: 210vh;
+  height: 210svh;
+}
+
+.js .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.js .stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.js .hero-name span,
+.js #sun {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.js #sun {
+  box-shadow: 0 0 0 3px rgba(var(--sun-rgb), 0.9), 0 0 50px rgba(var(--sun-rgb), 0.5), 0 0 120px rgba(var(--sun-rgb), 0.3);
+}
+
+.js .hero-intro {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 24px;
+  pointer-events: none;
+}
+
+/* Where the menu's Experience link lands: the end of the flight */
+.js #experience {
+  position: absolute;
+  top: calc(110vh + var(--bar-room));
+  top: calc(110svh + var(--bar-room));
+}
+
+/* The job card slides up over the end of the stage, as far as --card-room allows */
+.js .flight-log {
+  position: relative;
+  width: min(720px, 100% - 40px);
+  margin: calc(-1 * var(--card-room, 0px)) auto 0;
+  padding-bottom: 20px;
+}
+
+.js .job-steps {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+/* Nothing shows in the opening until it has been measured, so nothing jumps */
+.js .stage {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.js .stage.ready {
+  opacity: 1;
+}
+
+
+/* Stars behind the whole page */
+#stars {
   position: fixed;
   top: 0;
   left: 0;
@@ -318,27 +414,6 @@ section, footer {
 
 
 /* Experience */
-#experience {
-  text-align: center;
-  padding: 80px 40px;
-}
-
-.solar-system-container {
-  position: relative;
-  width: 100%;
-  height: 550px;
-  margin-bottom: 32px;
-  max-width: 1100px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-#solarCanvas {
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-}
-
 .jobs {
   --job: var(--accent-rgb);
   list-style: none;
@@ -348,12 +423,10 @@ section, footer {
 
 .job {
   width: 100%;
-  max-width: 700px;
-  margin: 0 auto;
   border: 1px solid rgba(var(--job), 0.3);
   border-radius: 8px;
-  padding: 32px;
-  min-height: 180px;
+  padding: 20px 28px;
+  text-align: left;
   background: var(--surface);
   transition: opacity 0.4s ease, transform 0.4s ease, box-shadow 0.3s ease;
 }
@@ -362,15 +435,17 @@ section, footer {
   box-shadow: 0 12px 40px var(--shadow);
 }
 
-/* Once the planets are running, only the chosen job shows */
+/* Once the planets are running, the jobs share one spot and the chosen one shows.
+   The spot is as tall as the longest job, so the page never jumps. */
 .jobs.interactive .job {
-  display: none;
+  grid-area: 1 / 1;
+  visibility: hidden;
   opacity: 0;
   transform: translateY(20px);
 }
 
 .jobs.interactive .job.current {
-  display: block;
+  visibility: visible;
 }
 
 .jobs.interactive .job.visible {
@@ -389,33 +464,31 @@ section, footer {
 
 .exp-type {
   font-size: 0.7rem;
-  margin-bottom: 12px;
+  margin-bottom: 4px;
   color: var(--text-faint);
 }
 
 .exp-role {
   font-size: 1.2rem;
   font-weight: 700;
-  margin-bottom: 8px;
+  line-height: 1.4;
   color: var(--text);
 }
 
 .exp-date {
   font-size: 0.8rem;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
   color: var(--text-muted);
 }
 
 .exp-description {
-  font-size: 0.9rem;
-  line-height: 1.7;
+  font-size: 0.85rem;
+  line-height: 1.6;
   color: var(--text-soft);
 }
 
 .exp-hint {
-  text-align: center;
   font-size: 0.8rem;
-  margin-top: 16px;
   color: var(--text-hint);
 }
 
@@ -613,7 +686,6 @@ section, footer {
 
 
 /* Content Centering */
-.hero-content,
 .about-grid,
 .projects-grid,
 .section-title {
@@ -625,21 +697,12 @@ section, footer {
 
 /* Mobile */
 @media (max-width: 768px) {
-  html { scroll-padding-top: 24px; } /* keeps section titles clear of the bar */
+  html { --bar-room: 24px; } /* keeps section titles clear of the bar */
   #navbar { padding: 16px 20px; }
   .nav-links { gap: 16px; }
   .nav-links a { font-size: 0.75rem; }
-  #hero { padding: 0 20px; padding-top: 80px; }
-  .hero-name { font-size: 2.5rem; }
-  .hero-tagline { font-size: 1.3rem; }
-  .hero-image { position: static; transform: none; margin-top: 40px; }
-  .hero-image img { width: 180px; height: 180px; }
-  .hero-content { flex-direction: column-reverse; text-align: center; }
-  .hero-text { max-width: 100%; }
-  .hero-description { max-width: 100%; }
   #about { padding: 60px 20px; }
   .about-grid { grid-template-columns: 1fr; gap: 40px; }
-  #experience { padding: 80px 20px; }
   #projects { padding: 60px 20px; }
   .projects-grid { grid-template-columns: 1fr; }
   .project-card.featured { display: block; }
@@ -650,13 +713,18 @@ section, footer {
 
 /* Phones: the top bar takes two rows, so nothing runs off the side */
 @media (max-width: 480px) {
-  html { scroll-padding-top: 48px; }
+  html { --bar-room: 48px; }
   #navbar { flex-wrap: wrap; padding: 12px 16px 4px; }
   #navbar.scrolled { padding-block: 8px 0; }
   .nav-links { order: 1; width: 100%; justify-content: space-between; gap: 0; }
   .nav-links a { display: block; padding: 10px 0; }
-  .hero-name { font-size: 2rem; }
-  .hero-tagline { font-size: 1.1rem; }
+  .hero-tagline { font-size: 1.05rem; }
+  .hero-description { font-size: 0.8rem; }
+  .fly-hint { margin-top: 8px; }
+  .job { padding: 14px 18px; }
+  .exp-description { font-size: 0.75rem; line-height: 1.5; }
+  .exp-hint { display: none; }
+  .flight-log .section-title { font-size: 1rem; margin-bottom: 6px; }
 }
 
 

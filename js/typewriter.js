@@ -7,8 +7,16 @@ export function startTypewriter() {
   const text = tagline.textContent;
   let typed = 0;
 
+  // The rest of the line keeps its place while it waits, so nothing moves around it.
+  const done = document.createElement('span');
+  const waiting = document.createElement('span');
+  waiting.className = 'untyped';
+  tagline.setAttribute('aria-label', text);
+  tagline.replaceChildren(done, waiting);
+
   function type() {
-    tagline.textContent = text.slice(0, ++typed);
+    done.textContent = text.slice(0, ++typed);
+    waiting.textContent = text.slice(typed);
     if (typed < text.length) setTimeout(type, 100);
   }
 

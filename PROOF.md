@@ -40,3 +40,23 @@ Checked on 2026-12-17 on the branch `feat/content`, in Chrome 156 at 1280 x 800 
 
 - [ ] The Argus results. They come from its README and weren't run again.
 - [ ] Safari, Firefox and a real phone.
+
+# Proof: opening screen
+
+Checked on 2026-12-17 on the branch `feat/opening`, in Chrome 156, with caching off.
+
+- [x] **Everything fits.** At 1280 x 800, 768 x 1024, 375 x 812 and 375 x 667, plus 320 x 568 and 740 x 360: the name, sun and tagline are on screen and don't touch. Measured by script in dark mode; light mode was looked at on desktop.
+- [x] **The rings stay clear** of the menu and the card. Tests cover every job, a full orbit and the whole scroll on eight screens. In the browser, every planet name stayed above the card.
+- [x] **Every job can be reached** by the Older button, which takes keyboard focus. Clicking was tried on one planet, with a simulated click.
+- [x] **A photo changes only the sun.** The same checks pass with it.
+- [x] **Reduced motion:** the same checks pass. The setting was simulated.
+- [x] **No JavaScript, a script that won't load, and planets that fail to start:** all five jobs show as a plain list.
+- [x] **Under 250 KB,** and that allows for a photo the page doesn't load yet. Covered by a test.
+- [x] Reloading halfway down keeps the place. Turning a phone on its side measures again. Nothing is drawn off screen, and there are no console errors.
+
+On short phones the longest job needs a little more scrolling, because it can't fit under the rings.
+
+## Not shown
+
+- [ ] A real phone, real touch, Safari and Firefox.
+- [ ] Smoothness on a slower device.

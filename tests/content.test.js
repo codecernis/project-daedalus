@@ -8,6 +8,14 @@ const css = readFileSync(new URL('styles.css', root), 'utf8');
 const jobs = html.match(/<li class="job"[\s\S]*?<\/li>/g);
 const cards = html.match(/<article class="project-card[^"]*">[\s\S]*?<\/article>/g);
 
+test('the Flight Log comes first, and the menu and numbers follow the page', () => {
+  const order = ['Experience', 'About', 'Projects', 'Contact'];
+  assert.deepEqual([...html.matchAll(/<li><a href="#\w+">(\w+)</g)].map(([, name]) => name), order);
+  const ids = order.map((name) => html.indexOf(`id="${name.toLowerCase()}"`));
+  assert.deepEqual(ids, [...ids].sort((a, b) => a - b));
+  assert.deepEqual([...html.matchAll(/section-number">(\d+)/g)].map(([, n]) => n), ['01', '02', '03', '04']);
+});
+
 test('every job has all its parts', () => {
   assert.equal(jobs.length, 5);
   for (const job of jobs) {
@@ -46,8 +54,8 @@ function contrast(a, b) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test('light mode text can be read', () => {
-  const theme = css.match(/body\.light\s*\{([^}]*)\}/)[1];
+for (const mode of ['dark', 'light']) test(`${mode} mode text can be read`, () => {
+  const theme = css.match(new RegExp(`body\\.${mode}\\s*\\{([^}]*)\\}`))[1];
   const color = (name) => theme.match(new RegExp(`--${name}:\\s*(#\\w{6})`))[1];
   for (const name of ['text', 'text-soft', 'text-muted', 'text-faint', 'text-hint', 'accent']) {
     for (const behind of ['bg', 'surface']) {
@@ -55,5 +63,5 @@ test('light mode text can be read', () => {
       assert.ok(ratio >= 3, `${name} on ${behind}: ${ratio.toFixed(2)}`);
     }
   }
-  for (const name of ['sun-name', 'ship']) assert.ok(contrast(color(name), color('bg')) >= 3, name);
+  for (const name of ['ship']) assert.ok(contrast(color(name), color('bg')) >= 3, name);
 });
