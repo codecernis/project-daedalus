@@ -6,12 +6,11 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md).
 
 The rebuilt foundations are live from `main` at <https://codecernis.github.io/project-daedalus/>: small modules, jobs in the HTML, a 222 KB page. Pushing `main` publishes the site.
 
-New content is ready on the branch `feat/content`, not merged or pushed: Averis, Asteria, project links, new wording, and light mode that can be read.
+The content was updated on 2026-12-17: Averis, Asteria, project links, new wording, and light mode that can be read.
 
 ## Open
 
 - Kyle: look at it on a real phone. Safari and Firefox are unchecked too.
-- Kyle: read the new wording on `feat/content`, then say whether to merge and push.
 - Kyle: what is Averis's brand colour? Its website didn't answer, so the planet is green from the site's own palette.
 - Virtual Air and MAMAPRENEUR have no link, because no public one was found.
 - In dark mode, the planet hint and job type are still faint.
@@ -44,3 +43,4 @@ New content is ready on the branch `feat/content`, not merged or pushed: Averis,
 | 2026-12-17 | Merged to `main` and pushed on Kyle's word. The live files match the repo |
 | 2026-12-17 | History rewritten to remove AI credit lines, and pushed. The old history is in `~/developer/project/daedalus-before-credit-removal-2026-12-17.bundle`; don't upload it, and delete it when it's no longer wanted |
 | 2026-12-17 | New content built and checked on `feat/content` |
+| 2026-12-17 | Content merged to `main` and pushed on Kyle's word |
