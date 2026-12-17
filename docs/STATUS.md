@@ -12,7 +12,6 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 
 ## Open
 
-- Kyle: preview `feat/opening-tweaks` (smaller name, planets that take you to the job, new photo, a crash fix for very short windows), then say whether to merge and push.
 - Kyle: look at it on a real phone. Safari and Firefox are unchecked too.
 - Kyle: what is Averis's brand colour? Its website didn't answer, so the planet is green from the site's own palette.
 - Virtual Air and MAMAPRENEUR have no link, because no public one was found.
@@ -56,3 +55,4 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 | 2026-12-17 | Opening screen built and checked on `feat/opening` |
 | 2026-12-17 | Opening screen merged to `main` and pushed on Kyle's word |
 | 2026-12-17 | Opening adjusted after Kyle tried it, with a new photo, on `feat/opening-tweaks` |
+| 2026-12-17 | Opening adjustments merged to `main` and pushed on Kyle's word, with the new photo as it is |
