@@ -12,21 +12,30 @@ test('the page weighs under 250 KB', () => {
   assert.ok(total < 250_000, `${total} bytes`);
 });
 
-test('the photo carries no location or phone details', () => {
-  const text = read('Photos/profile.jpg').toString('latin1');
-  assert.doesNotMatch(text, /samsung|galaxy|S926B|GPS/i);
-  // An EXIF block may exist, but only without its GPS table (tag 0x8825).
-  for (let at = text.indexOf('Exif\0\0'); at !== -1; at = text.indexOf('Exif\0\0', at + 1)) {
-    const exif = text.slice(at, at + 2000);
-    assert.equal(exif.includes('\x88\x25\0\x04') || exif.includes('\x25\x88\x04\0'), false);
+// Everything a JPEG says about itself, without the pixels, where any letters can turn up by chance.
+function headers(jpeg) {
+  const parts = [];
+  for (let at = 2; jpeg[at + 1] !== 0xda; at += 2 + jpeg.readUInt16BE(at + 2)) {
+    parts.push(jpeg.subarray(at, at + 2 + jpeg.readUInt16BE(at + 2)));
   }
+  return Buffer.concat(parts).toString('latin1');
+}
+
+test('the photo carries no location or phone details', () => {
+  const text = headers(read(process.env.PHOTO ?? 'Photos/profile.jpg'));
+  assert.doesNotMatch(text, /samsung|galaxy|apple iphone|GPS/i);
+  assert.equal(/\x88\x25\0\x04|\x25\x88\x04\0/.test(text), false, 'GPS table found');
 });
 
-test('the photo is stored upright and keeps its HDR layer', () => {
+test('the photo is square, big enough, and stored the right way up', () => {
   const jpeg = read('Photos/profile.jpg');
   const frame = jpeg.findIndex((byte, i) => byte === 0xff && (jpeg[i + 1] === 0xc0 || jpeg[i + 1] === 0xc2));
-  assert.deepEqual([jpeg.readUInt16BE(frame + 7), jpeg.readUInt16BE(frame + 5)], [600, 800]);
-  assert.ok(jpeg.includes('urn:iso:std:iso:ts:21496:-1') || jpeg.includes('hdrgm'));
+  const [width, height] = [jpeg.readUInt16BE(frame + 7), jpeg.readUInt16BE(frame + 5)];
+  assert.equal(width, height);
+  assert.ok(width >= 500, `${width}`);
+  // A rotation tag other than 'normal' would mean the pixels are stored sideways.
+  const exif = jpeg.indexOf('Exif\0\0');
+  if (exif !== -1) assert.doesNotMatch(jpeg.subarray(exif, exif + 400).toString('latin1'), /\x01\x12\0\x03\0\0\0\x01\0[\x02-\x08]|\x12\x01\x03\0\x01\0\0\0[\x02-\x08]/);
 });
 
 test('colours are written only in the theme variables', () => {

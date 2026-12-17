@@ -12,7 +12,7 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 
 ## Open
 
-- Kyle: find a new photo. Head and shoulders, plain dark background, warm light from one side, at least 1,000 x 1,000 pixels.
+- Kyle: preview `feat/opening-tweaks` (smaller name, planets that take you to the job, new photo, a crash fix for very short windows), then say whether to merge and push.
 - Kyle: look at it on a real phone. Safari and Firefox are unchecked too.
 - Kyle: what is Averis's brand colour? Its website didn't answer, so the planet is green from the site's own palette.
 - Virtual Air and MAMAPRENEUR have no link, because no public one was found.
@@ -37,6 +37,9 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 | 2026-12-17 | The solar system is the opening screen, in JetBrains Mono, with a plain sun until there's a new photo | Kyle's call, from a mock-up |
 | 2026-12-17 | The job card is part of the page, pulled up over the stage, not floating on it | On short phones the page just scrolls on, so the card can't cover the rings |
 | 2026-12-17 | All jobs share a spot as tall as the longest | The page doesn't jump when the job changes |
+| 2026-12-17 | The name is small and sits under the planets | Kyle's call |
+| 2026-12-17 | Picking a planet on the opening flies to its job | Before, nothing seemed to happen until you scrolled |
+| 2026-12-17 | A picked job slides in and flares in its planet's colour | The change was too easy to miss |
 | 2026-12-17 | Clicking between two planets picks the nearer one | They sit closer together on phones |
 
 ## Timeline
@@ -52,3 +55,4 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 | 2026-12-17 | New opening screen mocked up and designed |
 | 2026-12-17 | Opening screen built and checked on `feat/opening` |
 | 2026-12-17 | Opening screen merged to `main` and pushed on Kyle's word |
+| 2026-12-17 | Opening adjusted after Kyle tried it, with a new photo, on `feat/opening-tweaks` |

@@ -4,8 +4,6 @@ import { scramble, tilt } from './effects.js';
 import { ringFor } from './orbits.js';
 import { startSolarSystem } from './solar-system.js';
 
-const FADE_MS = 350;
-
 function readJob(card, index, cards) {
   const [moonOrbit, moonSpeed] = (card.dataset.moon ?? '').split(' ').map(Number);
   return {
@@ -26,19 +24,19 @@ export function startExperience() {
   const older = document.getElementById('older-job');
   const newer = document.getElementById('newer-job');
   let current = newest;
-  let fading;
 
   function show(picked) {
+    const from = picked < current ? '-60px' : '60px'; // older jobs come in from the left
     current = picked;
     older.disabled = picked === 0;
     newer.disabled = picked === newest;
-    cards.forEach((card) => card.classList.remove('visible'));
-    clearTimeout(fading);
-    fading = setTimeout(() => {
-      cards.forEach((card, i) => card.classList.toggle('current', i === picked));
-      cards[picked].offsetWidth; // let the browser place it before fading it in
-      cards[picked].classList.add('visible');
-    }, FADE_MS);
+    cards.forEach((card, i) => {
+      card.classList.toggle('current', i === picked);
+      card.classList.remove('arriving');
+    });
+    cards[picked].style.setProperty('--arrives-from', from);
+    cards[picked].offsetWidth; // so picking the same job twice plays it again
+    cards[picked].classList.add('arriving');
   }
 
   // The jobs go into one spot first, so the space they need can be measured.
@@ -52,7 +50,7 @@ export function startExperience() {
     throw error;
   }
 
-  cards[newest].classList.add('current', 'visible');
+  cards[newest].classList.add('current');
   newer.disabled = true;
 
   function step(by) {
