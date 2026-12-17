@@ -8,11 +8,10 @@ The rebuilt foundations are live from `main` at <https://codecernis.github.io/pr
 
 The content was updated on 2026-12-17: Averis, Asteria, project links, new wording, and light mode that can be read.
 
-A new opening screen is built on the branch `feat/opening`, not merged or pushed: [design](superpowers/specs/2026-12-17-opening-design.md).
+The site opens on the solar system since 2026-12-17: [design](superpowers/specs/2026-12-17-opening-design.md).
 
 ## Open
 
-- Kyle: preview the opening screen, then say whether to merge and push.
 - Kyle: find a new photo. Head and shoulders, plain dark background, warm light from one side, at least 1,000 x 1,000 pixels.
 - Kyle: look at it on a real phone. Safari and Firefox are unchecked too.
 - Kyle: what is Averis's brand colour? Its website didn't answer, so the planet is green from the site's own palette.
@@ -52,3 +51,4 @@ A new opening screen is built on the branch `feat/opening`, not merged or pushed
 | 2026-12-17 | Content merged to `main` and pushed on Kyle's word |
 | 2026-12-17 | New opening screen mocked up and designed |
 | 2026-12-17 | Opening screen built and checked on `feat/opening` |
+| 2026-12-17 | Opening screen merged to `main` and pushed on Kyle's word |
