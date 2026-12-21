@@ -12,7 +12,6 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 
 ## Open
 
-- `feat/sun-photo` (new photo in the sun) is not merged or pushed. Merging and pushing publishes it.
 - Kyle: look at it on a real phone. Safari and Firefox are unchecked too.
 - Kyle: what is Averis's brand colour? Its website didn't answer, so the planet is green from the site's own palette.
 - Virtual Air and MAMAPRENEUR have no link, because no public one was found.
@@ -61,3 +60,4 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 | 2026-12-17 | Opening adjusted after Kyle tried it, with a new photo, on `feat/opening-tweaks` |
 | 2026-12-17 | Opening adjustments merged to `main` and pushed on Kyle's word, with the new photo as it is |
 | 2026-12-21 | New photo for the sun, on `feat/sun-photo` |
+| 2026-12-21 | New photo merged to `main` and pushed on Kyle's word |
