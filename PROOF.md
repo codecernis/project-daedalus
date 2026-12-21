@@ -75,3 +75,15 @@ Checked on 2026-12-17 on the branch `feat/opening-tweaks`, in Chrome 156, with c
 ## Not shown
 
 - [ ] A real phone, real touch, Safari and Firefox.
+
+# Proof: new photo in the sun
+
+Checked on 2026-12-21 on the branch `feat/sun-photo`, in the desktop app's built-in browser.
+
+- [x] All 48 tests pass, including square, upright, no location or phone details, and page weight.
+- [x] Looked at in the sun in dark and light mode, and in dark mode at 375 x 812.
+
+## Not shown
+
+- [ ] A real phone, Safari and Firefox.
+- [ ] At full size the hair has a slightly hard edge. It's hard to see in the circle.

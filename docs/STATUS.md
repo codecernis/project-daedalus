@@ -12,6 +12,7 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 
 ## Open
 
+- `feat/sun-photo` (new photo in the sun) is not merged or pushed. Merging and pushing publishes it.
 - Kyle: look at it on a real phone. Safari and Firefox are unchecked too.
 - Kyle: what is Averis's brand colour? Its website didn't answer, so the planet is green from the site's own palette.
 - Virtual Air and MAMAPRENEUR have no link, because no public one was found.
@@ -40,6 +41,9 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 | 2026-12-17 | Picking a planet on the opening flies to its job | Before, nothing seemed to happen until you scrolled |
 | 2026-12-17 | A picked job slides in and flares in its planet's colour | The change was too easy to miss |
 | 2026-12-17 | Clicking between two planets picks the nearer one | They sit closer together on phones |
+| 2026-12-21 | The sun has a new photo: cropped, brightened, and the background tinted in the sun's colours | Kyle's call. Dark versions didn't suit a sun |
+| 2026-12-21 | The head fills about 38% of the circle, with both shoulders showing, turned 6° upright | Kyle found the closer crop too big. Picked from six framings side by side |
+| 2026-12-21 | The new photo has no HDR layer | The edit works on the ordinary pixels only, so the 2026-12-17 HDR decision no longer applies |
 
 ## Timeline
 
@@ -56,3 +60,4 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 | 2026-12-17 | Opening screen merged to `main` and pushed on Kyle's word |
 | 2026-12-17 | Opening adjusted after Kyle tried it, with a new photo, on `feat/opening-tweaks` |
 | 2026-12-17 | Opening adjustments merged to `main` and pushed on Kyle's word, with the new photo as it is |
+| 2026-12-21 | New photo for the sun, on `feat/sun-photo` |
