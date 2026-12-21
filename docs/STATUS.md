@@ -43,6 +43,7 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 | 2026-12-21 | The sun has a new photo: cropped, brightened, and the background tinted in the sun's colours | Kyle's call. Dark versions didn't suit a sun |
 | 2026-12-21 | The head fills about 38% of the circle, with both shoulders showing, turned 6° upright | Kyle found the closer crop too big. Picked from six framings side by side |
 | 2026-12-21 | The new photo has no HDR layer | The edit works on the ordinary pixels only, so the 2026-12-17 HDR decision no longer applies |
+| 2026-12-21 | Old commit messages follow Asteria's style, `type(scope): plain words` | Kyle's call. Nine from March were renamed |
 
 ## Timeline
 
@@ -61,3 +62,4 @@ The site opens on the solar system since 2026-12-17: [design](superpowers/specs/
 | 2026-12-17 | Opening adjustments merged to `main` and pushed on Kyle's word, with the new photo as it is |
 | 2026-12-21 | New photo for the sun, on `feat/sun-photo` |
 | 2026-12-21 | New photo merged to `main` and pushed on Kyle's word |
+| 2026-12-21 | Nine commits renamed and pushed on Kyle's word, so every commit ID changed. Files, dates and authors are identical. The old history is in `~/developer/project/project-daedalus-before-commit-rename-2026-12-21.bundle` |
