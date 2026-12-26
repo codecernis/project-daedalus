@@ -75,11 +75,11 @@ To add a job, copy a `<li class="job">` block in `index.html`. It gets its own p
 
 This was my first real web project. I went in knowing what `<h1>` does and came out knowing what `requestAnimationFrame`, `IntersectionObserver`, `canvas.getContext('2d')`, CSS Grid, Flexbox, media queries, and `Math.atan2` do. I also learned that `z-index` is a lifestyle, not a property.
 
-Every line was written by hand with guidance from Claude. No templates were copied. No code was generated and blindly pasted. If something looks wrong, it's my fault and I probably already know about it.
+Every line was written by hand with some guidance. No templates were copied. No code was generated and blindly pasted. If something looks wrong, it's my fault and I probably already know about it.
 
 ## Built With
 
-Patience, Claude, too many typos, and a mass of debugging sessions at questionable hours.
+Patience, too many typos, and a mass of debugging sessions at questionable hours.
 
 ## Author
 
